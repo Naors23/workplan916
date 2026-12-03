@@ -2852,7 +2852,10 @@ async function exportPDF(mode) {
     const blob = pdf.output('blob');
     try {
       const file = new File([blob], fileName, { type: 'application/pdf' });
-      if(navigator.canShare && navigator.canShare({ files: [file] })) {
+      // שיתוף רק בטלפון/טאבלט — במחשב מורידים ישר (ווינדוס פותח חלון שיתוף במקום הורדה)
+      const isMobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+        (navigator.maxTouchPoints > 1 && /Macintosh/i.test(navigator.userAgent));
+      if(isMobileDevice && navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({ files: [file], title: fileName });
       } else {
         pdf.save(fileName);
@@ -4868,7 +4871,7 @@ if ('serviceWorker' in navigator) {
 }
 
 // ── בדיקת גרסה כל 5 דקות ──
-const CURRENT_VERSION = '20261030-1';
+const CURRENT_VERSION = '20261203-1';
 
 function checkForUpdate() {
   fetch('https://naors23.github.io/workplan916/version.json?t=' + Date.now(), { cache: 'no-store' })
