@@ -1802,6 +1802,13 @@
 
       <p style="color:#475569;font-size:0.85rem;margin-bottom:16px;">משתמשים שנכנסו לאפליקציה:</p>
       <div id="admin-users-list">טוען...</div>
+
+      <!-- ====== יומן פעולות ====== -->
+      <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:16px;margin-top:20px;">
+        <p style="color:#0A2647;font-size:0.92rem;font-weight:800;margin-bottom:4px;">📜 יומן פעולות</p>
+        <p style="color:#94A3B8;font-size:0.78rem;margin-bottom:12px;">כניסות, שינויי הרשאות ושיתופים. אי אפשר למחוק או לשנות רשומות.</p>
+        <div id="audit-log-list" style="display:flex;flex-direction:column;gap:6px;">טוען...</div>
+      </div>
     </div>
   </div>
 </div>
@@ -3018,6 +3025,11 @@ function proceedWithLogin(user) {
 
     // Save user profile to Firestore
     saveUserProfile(user);
+    // יומן: כניסה אחת לכל פתיחה של האפליקציה
+    if(!sessionStorage.getItem('wpLoginLogged')) {
+      sessionStorage.setItem('wpLoginLogged', '1');
+      logAction('כניסה', '');
+    }
 
     // Load unit preference
     if(state.firebase) {
@@ -3241,6 +3253,50 @@ function openAdminPanel() {
   document.getElementById('admin-modal-overlay').style.display = 'flex';
   loadAllowedUsers();
   loadAllUsers();
+  loadAuditLog();
+}
+
+// ===== Audit log (רק הוספה, נאכף בכללי Firestore) =====
+function logAction(action, details) {
+  const u = state.currentUser;
+  if(!state.firebase || !u) return;
+  state.firebase.collection('auditLog').add({
+    at: firebase.firestore.FieldValue.serverTimestamp(),
+    uid: u.uid,
+    email: u.email || '',
+    name: String(u.displayName || '').slice(0, 80),
+    action: String(action).slice(0, 80),
+    details: String(details || '').slice(0, 400)
+  }).catch(e => console.warn('audit', e && e.message));
+}
+
+function loadAuditLog() {
+  if(!state.firebase || state.currentUser?.email !== ADMIN_EMAIL) return;
+  const list = document.getElementById('audit-log-list');
+  list.textContent = 'טוען...';
+  state.firebase.collection('auditLog').orderBy('at', 'desc').limit(200).get().then(snapshot => {
+    list.textContent = '';
+    if(snapshot.empty) { list.textContent = 'עוד אין פעולות ביומן.'; return; }
+    const fmt = new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short', timeStyle: 'short' });
+    snapshot.forEach(doc => {
+      const r = doc.data();
+      const row = document.createElement('div');
+      row.style.cssText = 'border-bottom:1px solid #E2E8F0;padding:8px 0;font-size:0.82rem;';
+      const top = document.createElement('div');
+      top.style.cssText = 'display:flex;gap:8px;align-items:baseline;';
+      const b = document.createElement('b'); b.textContent = r.action || '';
+      const sp = document.createElement('span'); sp.style.flex = '1';
+      const t = document.createElement('bdi'); t.style.cssText = 'color:#94A3B8;font-size:0.75rem;';
+      t.textContent = r.at && r.at.toDate ? fmt.format(r.at.toDate()) : '';
+      top.append(b, sp, t);
+      row.appendChild(top);
+      if(r.details) { const d = document.createElement('div'); d.dir = 'auto'; d.textContent = r.details; row.appendChild(d); }
+      const who = document.createElement('div'); who.style.cssText = 'color:#64748B;font-size:0.75rem;';
+      who.textContent = [r.name, r.email].filter(Boolean).join(' · ');
+      row.appendChild(who);
+      list.appendChild(row);
+    });
+  }).catch(() => { list.textContent = 'טעינת היומן נכשלה'; });
 }
 
 // ===== Allowed users management =====
@@ -3297,6 +3353,7 @@ function addAllowedUser() {
     addedAt: new Date().toISOString()
   }).then(() => {
     input.value = '';
+    logAction('הוספת הרשאה', email);
     showToast('ההרשאה נוספה', 'success');
     loadAllowedUsers();
   }).catch(() => showToast('שגיאה בהוספה', 'error'));
@@ -3306,6 +3363,7 @@ function removeAllowedUser(email) {
   if(state.currentUser?.email !== ADMIN_EMAIL) return;
   if(!confirm(`להסיר את ההרשאה של ${email}? הוא ייחסם בכניסה הבאה.`)) return;
   state.firebase.collection('allowedUsers').doc(email).delete().then(() => {
+    logAction('הסרת הרשאה', email);
     showToast('ההרשאה הוסרה', 'success');
     loadAllowedUsers();
   }).catch(() => showToast('שגיאה בהסרה', 'error'));
@@ -3391,6 +3449,7 @@ function deleteUserFromApp(uid, name) {
   if(state.currentUser?.email !== ADMIN_EMAIL) return;
   if(!confirm(`למחוק את ${name}? הנתונים שלו יישארו אבל הוא לא יוכל להיכנס מחדש.`)) return;
   state.firebase.collection('users').doc(uid).delete().then(() => {
+    logAction('מחיקת משתמש', name);
     showToast('המשתמש נמחק', 'success');
     loadAllUsers();
   }).catch(() => showToast('שגיאה במחיקה', 'error'));
@@ -3406,6 +3465,7 @@ function shareTask(taskId) {
   const shareId = uuid();
   const shareData = { ...task, sharedBy: state.currentUser?.email || '', ownerUid: state.currentUser?.uid || '', sharedAt: new Date().toISOString() };
   state.firebase.collection('sharedTasks').doc(shareId).set(shareData).then(() => {
+    logAction('שיתוף משימה', task.title || '');
     const url = `${location.origin}${location.pathname}?import=${shareId}`;
     const waText = `📋 *משימה מתוכנית עבודה*\n*${task.title}*${task.description ? '\n' + task.description : ''}\n\n🔗 לייבוא המשימה:\n${url}`;
     const waUrl = `https://wa.me/?text=${encodeURIComponent(waText)}`;
@@ -3430,6 +3490,7 @@ function importSharedTask(shareId) {
     if (task.color) task.color = safeColor(task.color);
     if(confirm(`לייבא את המשימה "${task.title}" ללוח שלך?`)) {
       addTask(task);
+      logAction('ייבוא משימה משותפת', `${task.title || ''} (מאת ${doc.data().sharedBy || 'לא ידוע'})`);
       showToast('המשימה נוספה ללוח שלך!', 'success');
       // Clean URL
       window.history.replaceState({}, '', location.pathname);
@@ -4876,7 +4937,7 @@ if ('serviceWorker' in navigator) {
 }
 
 // ── בדיקת גרסה כל 5 דקות ──
-const CURRENT_VERSION = '20261217-1';
+const CURRENT_VERSION = '20261217-2';
 
 function checkForUpdate() {
   fetch('https://naors23.github.io/workplan916/version.json?t=' + Date.now(), { cache: 'no-store' })

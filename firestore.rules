@@ -65,6 +65,20 @@ service cloud.firestore {
       allow delete: if isAdmin() || (isAllowed() && resource.data.ownerUid == request.auth.uid);
     }
 
+    // Audit log - append only. Each entry is written by its own user with server time; only admin reads
+    match /auditLog/{entryId} {
+      allow read: if isAdmin();
+      allow create: if isAllowed()
+        && request.resource.data.keys().hasOnly(['at', 'uid', 'email', 'name', 'action', 'details'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.at == request.time
+        && request.resource.data.action is string && request.resource.data.action.size() <= 80
+        && request.resource.data.details is string && request.resource.data.details.size() <= 400
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80;
+      allow update, delete: if false;
+    }
+
     // Users - user can write own doc, only admin can read all
     match /users/{userId} {
       allow write: if isLoggedIn() && request.auth.uid == userId;
