@@ -55,10 +55,14 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
-    // Shared tasks - any authorized user can read (for import feature) and write
+    // Shared tasks - any authorized user can read (for import feature).
+    // Only the user who shared a task (ownerUid) or the admin can change or delete it
     match /sharedTasks/{docId} {
       allow read: if isAllowed();
-      allow write: if isAllowed();
+      allow create: if isAllowed() && request.resource.data.ownerUid == request.auth.uid;
+      allow update: if isAdmin() || (isAllowed() && resource.data.ownerUid == request.auth.uid
+                                     && request.resource.data.ownerUid == request.auth.uid);
+      allow delete: if isAdmin() || (isAllowed() && resource.data.ownerUid == request.auth.uid);
     }
 
     // Users - user can write own doc, only admin can read all
