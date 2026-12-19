@@ -1,0 +1,15 @@
+# מפתחות חתימה וסודות: לעולם לא לגיטהאב (המאגר ציבורי)
+*.jks
+*.keystore
+*.p12
+key.properties
+keystore.properties
+.env
+.env.*
+
+# קובצי התקנה ובנייה
+*.apk
+*.aab
+*.idsig
+android/
+node_modules/
