@@ -1,0 +1,115 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // An email counts only after its owner proved it is his (Google sign-in always does)
+    function hasProvenEmail() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    // Board owner, by account id (never by address)
+    function isAdmin() {
+      return hasProvenEmail() && request.auth.uid == 'qw9SduEhdTf844ISUtyFcoqNH7j1';
+    }
+
+    // Logged in user
+    function isLoggedIn() {
+      return request.auth != null;
+    }
+
+    // Authorized user — admin OR email exists in allowedUsers list
+    function isAllowed() {
+      return isAdmin() || (hasProvenEmail() &&
+        exists(/databases/$(database)/documents/allowedUsers/$(request.auth.token.email)));
+    }
+
+    // Own sync code doc (USER_<uid>) or admin — AND must be authorized
+    function isOwnWorkplan(docId) {
+      return isAllowed() && (isAdmin() || docId == ('USER_' + request.auth.uid));
+    }
+
+    // Workplans - each user accesses only their own doc
+    match /workplans/{docId} {
+      allow read, write: if isLoggedIn() && isOwnWorkplan(docId);
+    }
+
+    // Allowed users list - only admin manages it; a user may check their own entry
+    match /allowedUsers/{email} {
+      allow read: if isAdmin() || (hasProvenEmail() && request.auth.token.email == email);
+      allow write: if isAdmin();
+    }
+
+    // Legacy collections - admin only (not actively used by app)
+    match /tasks/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /fixedTasks/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /events/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /completedInstances/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /notDoneInstances/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Shared tasks - an authorized user can open one task by its link (get), but cannot list them all.
+    // Only the user who shared a task (ownerUid) or the admin can change or delete it
+    match /sharedTasks/{docId} {
+      allow get: if isAllowed();
+      allow list: if isAdmin();
+      allow create: if isAllowed() && request.resource.data.ownerUid == request.auth.uid;
+      allow update: if isAdmin() || (isAllowed() && resource.data.ownerUid == request.auth.uid
+                                     && request.resource.data.ownerUid == request.auth.uid);
+      allow delete: if isAdmin() || (isAllowed() && resource.data.ownerUid == request.auth.uid);
+    }
+
+    // Audit log - append only. Each entry is written by its own user with server time; only admin reads
+    match /auditLog/{entryId} {
+      allow read: if isAdmin();
+      allow create: if isAllowed()
+        && request.resource.data.keys().hasOnly(['at', 'uid', 'email', 'name', 'action', 'details'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.at == request.time
+        && request.resource.data.action is string && request.resource.data.action.size() <= 80
+        && request.resource.data.details is string && request.resource.data.details.size() <= 400
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80;
+      allow update, delete: if false;
+    }
+
+    // Users - user can write own doc, only admin can read all
+    match /users/{userId} {
+      allow write: if isLoggedIn() && request.auth.uid == userId;
+      allow read: if isAdmin() || (isLoggedIn() && request.auth.uid == userId);
+      allow delete: if isAdmin();
+    }
+
+    // Unit settings - user can read/write own (must be authorized)
+    match /userSettings/{userId} {
+      allow read, write: if isAllowed() && request.auth.uid == userId;
+    }
+
+    // Schedule items - user can read/write own (must be authorized)
+    match /scheduleItems/{userId} {
+      allow read, write: if isAllowed() && request.auth.uid == userId;
+    }
+
+    // Notes - user can read/write own (must be authorized)
+    match /notes/{userId} {
+      allow read, write: if isAllowed() && request.auth.uid == userId;
+    }
+
+    // Deny everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

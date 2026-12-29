@@ -1,0 +1,5015 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+<script>
+// העיצוב החדש (board.html) נפתח במכשיר שכבר השתמש בו. ‎?classic=1 מחזיר לעיצוב הזה
+try {
+  const p = new URLSearchParams(location.search);
+  if(p.has('classic')) sessionStorage.setItem('wpClassic', '1');
+  if(!p.has('login') && localStorage.getItem('wp_new') && !sessionStorage.getItem('wpClassic')) location.replace('board.html' + location.search);
+} catch(e) {}
+</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <meta name="screen-orientation" content="portrait">
+  <meta name="x5-orientation" content="portrait">
+  <meta name="full-screen" content="yes">
+  <meta name="theme-color" content="#0A2647">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Plan Master">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.json">
+  <title>תוכנית עבודה | פלגת 916</title>
+  <style>
+    /* ======================== RESET & BASE ======================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy-dark:   #0A2647;
+      --navy-mid:    #144272;
+      --navy-light:  #205295;
+      --gold:        #C9A84C;
+      --gold-light:  #E8C96A;
+      --gold-pale:   #FFF8E7;
+      --white:       #FFFFFF;
+      --gray-50:     #F8FAFC;
+      --gray-100:    #F1F5F9;
+      --gray-200:    #E2E8F0;
+      --gray-300:    #CBD5E1;
+      --gray-400:    #94A3B8;
+      --gray-600:    #475569;
+      --gray-800:    #1E293B;
+      --shadow-sm:   0 1px 3px rgba(0,0,0,0.12);
+      --shadow-md:   0 4px 12px rgba(0,0,0,0.15);
+      --shadow-lg:   0 8px 24px rgba(0,0,0,0.2);
+      --radius-sm:   6px;
+      --radius-md:   12px;
+      --radius-lg:   16px;
+      --transition:  all 0.2s ease;
+    }
+    html {
+      font-size: 16px;
+      overflow-x: hidden;
+      max-width: 100vw;
+    }
+    body {
+      font-family: 'Segoe UI', 'Arial Hebrew', Arial, sans-serif;
+      background: var(--gray-100);
+      color: var(--gray-800);
+      min-height: 100vh;
+      direction: rtl;
+      overflow-x: hidden;
+      max-width: 100vw;
+    }
+
+    /* ======================== SCROLLBAR ======================== */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--gray-100); }
+    ::-webkit-scrollbar-thumb { background: var(--navy-light); border-radius: 3px; }
+
+    /* ======================== HEADER ======================== */
+    #app-header {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-mid) 100%);
+      color: var(--white);
+      padding: 0 20px;
+      box-shadow: var(--shadow-lg);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-main {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 12px 0;
+      flex-wrap: wrap;
+    }
+    .header-filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0 10px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      flex-wrap: wrap;
+    }
+    .search-input {
+      background: rgba(255,255,255,0.1);
+      border: 1.5px solid rgba(255,255,255,0.2);
+      border-radius: 20px;
+      padding: 7px 14px;
+      color: white;
+      font-size: 0.85rem;
+      outline: none;
+      width: 220px;
+      direction: rtl;
+      transition: var(--transition);
+    }
+    .search-input::placeholder { color: rgba(255,255,255,0.5); }
+    .search-input:focus { border-color: var(--gold); background: rgba(255,255,255,0.15); }
+    .filter-btn {
+      background: rgba(255,255,255,0.1);
+      border: 1.5px solid rgba(255,255,255,0.2);
+      color: rgba(255,255,255,0.7);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .filter-btn.active {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: var(--navy-dark);
+    }
+    .filter-label {
+      color: rgba(255,255,255,0.5);
+      font-size: 0.8rem;
+    }
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .logo-anchor {
+      font-size: 2.2rem;
+      line-height: 1;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+    }
+    .logo-img {
+      height: 48px;
+      width: auto;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+      object-fit: contain;
+    }
+    .logo-text h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      letter-spacing: 1px;
+    }
+    .logo-text p {
+      font-size: 0.72rem;
+      color: var(--gray-300);
+      letter-spacing: 0.5px;
+    }
+    .header-center {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    /* View switcher pills */
+    .view-pills {
+      display: flex;
+      background: rgba(255,255,255,0.1);
+      border-radius: 30px;
+      padding: 4px;
+      gap: 2px;
+    }
+    .view-pill {
+      background: transparent;
+      border: none;
+      color: var(--gray-300);
+      padding: 6px 16px;
+      border-radius: 26px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+    .view-pill:hover { color: var(--white); background: rgba(255,255,255,0.1); }
+    .view-pill.active { background: var(--gold); color: var(--navy-dark); }
+    /* Date navigation */
+    .date-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-btn {
+      background: rgba(255,255,255,0.1);
+      border: none;
+      color: var(--white);
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1.1rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: var(--transition);
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.2); }
+    #current-period-label {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      min-width: 140px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    /* Action buttons */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .action-btn {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: var(--white);
+      padding: 7px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: var(--transition);
+      white-space: nowrap;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .action-btn:hover { background: rgba(255,255,255,0.2); border-color: var(--gold); }
+    .action-btn.gold { background: var(--gold); border-color: var(--gold); color: var(--navy-dark); }
+    .action-btn.gold:hover { background: var(--gold-light); }
+    /* Today button */
+    #btn-today {
+      background: transparent;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 5px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+    #btn-today:hover { background: var(--gold); color: var(--navy-dark); }
+    /* Sync indicator */
+    .sync-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #6B7280;
+      display: inline-block;
+    }
+    .sync-dot.connected { background: #10B981; }
+    .sync-dot.syncing { background: var(--gold); animation: pulse 1s infinite; }
+
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+    /* ======================== MAIN CONTENT ======================== */
+    #main-content {
+      padding: 20px;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+
+    /* ======================== YEAR VIEW ======================== */
+    .year-view {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    @media(max-width:1100px){ .year-view{ grid-template-columns: repeat(3,1fr); } }
+    @media(max-width:768px){ .year-view{ grid-template-columns: repeat(2,1fr); } }
+    @media(max-width:480px){ .year-view{ grid-template-columns: 1fr; } }
+
+    .month-card {
+      background: var(--white);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: var(--transition);
+      border: 2px solid transparent;
+    }
+    .month-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+      border-color: var(--gold);
+    }
+    .month-card.current-month { border-color: var(--navy-mid); }
+    .month-card-header {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy-mid));
+      color: var(--white);
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .month-card-header h3 { font-size: 0.95rem; font-weight: 700; color: var(--gold-light); }
+    .month-card-header span { font-size: 0.75rem; color: var(--gray-300); }
+    .month-mini-grid {
+      padding: 10px;
+    }
+    .mini-day-headers {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      margin-bottom: 4px;
+    }
+    .mini-day-header {
+      text-align: center;
+      font-size: 0.6rem;
+      font-weight: 700;
+      color: var(--gray-400);
+      padding: 2px 0;
+    }
+    .mini-day-header.weekend { color: #F87171; }
+    .mini-weeks { display: flex; flex-direction: column; gap: 2px; }
+    .mini-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; }
+    .mini-day {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      border-radius: 4px;
+      position: relative;
+      transition: var(--transition);
+    }
+    .mini-day.other-month { color: var(--gray-300); }
+    .mini-day.today {
+      background: transparent;
+      color: var(--navy-dark);
+      font-weight: 800;
+      border: 2px solid var(--gold);
+      border-radius: 50%;
+    }
+    .mini-day.has-task::after {
+      content: '';
+      position: absolute;
+      bottom: 1px;
+      width: 4px; height: 4px;
+      background: var(--gold);
+      border-radius: 50%;
+    }
+    .mini-day.has-holiday {
+      background: var(--gold-pale);
+      color: var(--navy-dark);
+      font-weight: 600;
+    }
+    .mini-day.weekend { color: #F87171; }
+    .month-card-footer {
+      padding: 8px 14px;
+      border-top: 1px solid var(--gray-100);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .month-task-count {
+      font-size: 0.72rem;
+      color: var(--gray-600);
+    }
+    .month-go-btn {
+      font-size: 0.72rem;
+      color: var(--navy-mid);
+      font-weight: 600;
+      background: var(--gray-100);
+      border: none;
+      padding: 3px 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .month-go-btn:hover { background: var(--navy-dark); color: var(--white); }
+
+    /* ======================== MONTH VIEW ======================== */
+    .month-view {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    .month-view-header {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy-mid));
+    }
+    .month-day-header {
+      padding: 12px 8px;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--gray-300);
+    }
+    .month-day-header.weekend-header { color: #F87171; }
+    .month-grid { display: flex; flex-direction: column; }
+    .month-row { display: grid; grid-template-columns: repeat(7, 1fr); }
+    .month-cell {
+      min-height: 100px;
+      border-left: 1px solid var(--gray-200);
+      border-bottom: 1px solid var(--gray-200);
+      padding: 6px;
+      position: relative;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .month-cell:last-child { border-left: none; }
+    .month-cell:hover { background: var(--gray-50); }
+    .month-cell.other-month { background: #FAFAFA; }
+    .month-cell.today { background: rgba(10,38,71,0.04); }
+    .month-cell.weekend-cell { background: #FFF5F5; }
+    .cell-day-num {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--gray-600);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .cell-day-num .today-circle {
+      background: transparent;
+      color: var(--navy-dark);
+      width: 28px; height: 28px;
+      font-weight: 800;
+      border: 2.5px solid var(--gold);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem;
+    }
+    .cell-holiday {
+      font-size: 0.65rem;
+      color: #92400E;
+      background: #FEF3C7;
+      border-radius: 4px;
+      padding: 2px 5px;
+      margin-bottom: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cell-task-chip {
+      font-size: 0.65rem;
+      color: var(--white);
+      border-radius: 4px;
+      padding: 2px 6px;
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+    .cell-more {
+      font-size: 0.65rem;
+      color: var(--gray-400);
+      margin-top: 2px;
+    }
+    .cell-add-btn {
+      position: absolute;
+      bottom: 4px;
+      left: 4px;
+      background: transparent;
+      border: none;
+      color: var(--gray-400);
+      font-size: 1rem;
+      cursor: pointer;
+      opacity: 0;
+      transition: var(--transition);
+    }
+    .month-cell:hover .cell-add-btn { opacity: 1; color: var(--navy-mid); }
+
+    /* ======================== WEEK VIEW ======================== */
+    .week-view {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+    @media(max-width:900px){ .week-view{ grid-template-columns: 1fr; } }
+
+    .day-column {
+      background: var(--white);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 500px;
+      border: 2px solid transparent;
+      transition: var(--transition);
+    }
+    .day-column.drag-over {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(201,168,76,0.3);
+    }
+    .day-column.today-column {
+      border-color: var(--navy-mid);
+    }
+    .day-col-header {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy-mid));
+      color: var(--white);
+      padding: 14px 12px 12px;
+      text-align: center;
+    }
+    .day-col-name {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      margin-bottom: 3px;
+    }
+    .day-col-date {
+      font-size: 0.78rem;
+      color: var(--gray-300);
+    }
+    .day-col-date-num {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--white);
+      line-height: 1;
+      margin: 4px 0;
+    }
+    .today-column .day-col-date-num {
+      color: var(--gold-light);
+    }
+    .week-today-circle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 3px solid var(--gold);
+      color: var(--gold-light);
+    }
+    .day-holidays-area {
+      padding: 8px;
+      background: var(--gold-pale);
+      border-bottom: 1px solid #F0E68C;
+      min-height: 10px;
+    }
+    .holiday-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: linear-gradient(135deg, #F59E0B, #D97706);
+      color: var(--white);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 20px;
+      margin: 2px;
+      box-shadow: var(--shadow-sm);
+    }
+    .event-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--white);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 20px;
+      margin: 2px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+    }
+    .event-pill .delete-event-btn {
+      background: none;
+      border: none;
+      color: rgba(255,255,255,0.8);
+      cursor: pointer;
+      font-size: 0.7rem;
+      padding: 0 2px;
+      line-height: 1;
+    }
+    .cell-event {
+      font-size: 0.65rem;
+      font-weight: 700;
+      margin-bottom: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border-radius: 4px;
+      padding: 1px 4px;
+      color: white;
+    }
+    .tasks-area {
+      flex: 1;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+    }
+    .tasks-area.drag-over-inner {
+      background: rgba(201,168,76,0.05);
+    }
+    .task-card {
+      background: var(--white);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--gray-100);
+      border-right: 4px solid var(--gold);
+      padding: 8px 10px;
+      box-shadow: 0 1px 2px rgba(15,23,42,0.05), 0 2px 10px rgba(10,38,71,0.06);
+      cursor: grab;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      transition: var(--transition);
+      user-select: none;
+      position: relative;
+    }
+    .task-card:hover { box-shadow: 0 4px 16px rgba(10,38,71,0.13); transform: translateY(-1px); }
+    .task-card.dragging { opacity: 0.4; cursor: grabbing; }
+    .task-card.fixed-task { border-style: dashed; }
+    .drag-handle {
+      color: var(--gray-400);
+      font-size: 0.9rem;
+      cursor: grab;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .task-body { flex: 1; min-width: 0; }
+    .task-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--gray-800);
+      word-break: break-word;
+      line-height: 1.35;
+    }
+    .task-desc {
+      font-size: 0.8rem;
+      color: var(--gray-600);
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+    .task-badge {
+      font-size: 0.72rem;
+      background: var(--gray-100);
+      color: var(--gray-600);
+      padding: 1px 5px;
+      border-radius: var(--radius-sm);
+      margin-top: 4px;
+      display: inline-block;
+    }
+    .task-actions {
+      display: flex;
+      flex-direction: row;
+      gap: 4px;
+      align-items: flex-start;
+      opacity: 0;
+      transition: var(--transition);
+    }
+    .task-card:hover .task-actions { opacity: 1; }
+    /* Touch devices have no hover — keep action buttons always reachable */
+    @media (hover: none) {
+      .task-actions { opacity: 1; }
+    }
+    .task-action-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 0.95rem;
+      min-width: 30px;
+      min-height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      transition: var(--transition);
+    }
+    .task-action-btn:hover { background: var(--gray-100); }
+    .task-action-btn.delete:hover { background: #FEE2E2; }
+    .day-footer {
+      padding: 10px;
+      border-top: 1px solid var(--gray-100);
+    }
+    .add-task-btn {
+      width: 100%;
+      background: var(--gray-50);
+      border: 1.5px dashed var(--gray-300);
+      color: var(--gray-600);
+      padding: 8px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: var(--transition);
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+    }
+    .add-task-btn:hover {
+      background: var(--navy-dark);
+      border-color: var(--navy-dark);
+      color: var(--white);
+    }
+
+    /* ======================== MODALS ======================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10,38,71,0.6);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      transform: scale(0.95) translateY(10px);
+      transition: transform 0.2s;
+    }
+    .modal-overlay.open .modal { transform: scale(1) translateY(0); }
+    .modal-header {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy-mid));
+      color: var(--white);
+      padding: 18px 20px;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-header h2 { font-size: 1.05rem; font-weight: 700; color: var(--gold-light); }
+    .modal-close {
+      background: rgba(255,255,255,0.1);
+      border: none;
+      color: var(--white);
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: var(--transition);
+    }
+    .modal-close:hover { background: rgba(255,255,255,0.2); }
+    .modal-body { padding: 20px; }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--gray-600);
+      margin-bottom: 6px;
+    }
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      transition: var(--transition);
+      background: var(--white);
+      color: var(--gray-800);
+      font-family: inherit;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      outline: none;
+      border-color: var(--navy-mid);
+      box-shadow: 0 0 0 3px rgba(20,66,114,0.1);
+    }
+    .form-textarea { resize: vertical; min-height: 70px; }
+    .color-picker-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .color-option {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .color-option:hover, .color-option.selected {
+      border-color: var(--navy-dark);
+      transform: scale(1.15);
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .checkbox-label input { width: 16px; height: 16px; cursor: pointer; }
+    .modal-footer {
+      padding: 16px 20px;
+      border-top: 1px solid var(--gray-200);
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy-mid));
+      color: var(--white);
+      border: none;
+      padding: 10px 22px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 700;
+      transition: var(--transition);
+    }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-secondary {
+      background: var(--gray-100);
+      color: var(--gray-600);
+      border: none;
+      padding: 10px 18px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+    .btn-secondary:hover { background: var(--gray-200); }
+    .btn-danger {
+      background: #FEE2E2;
+      color: #DC2626;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+    .btn-danger:hover { background: #DC2626; color: var(--white); }
+
+    /* Fixed Tasks Panel */
+    .dow-picker { display: flex; gap: 8px; flex-wrap: wrap; }
+    .dow-btn {
+      width: 46px; height: 46px;
+      border-radius: 50%;
+      border: 2px solid #E2E8F0;
+      background: white;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #64748B;
+      transition: all 0.15s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .dow-btn:hover { border-color: var(--navy-dark); color: var(--navy-dark); background: #F1F5FF; }
+    .dow-btn.selected { background: var(--navy-dark); border-color: var(--navy-dark); color: var(--gold-light); }
+
+    .fixed-task-list { display: flex; flex-direction: column; gap: 10px; }
+    .fixed-task-item {
+      background: var(--gray-50);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-right: 4px solid var(--gold);
+    }
+    .fixed-task-item-body { flex: 1; }
+    .fixed-task-item-title { font-size: 0.88rem; font-weight: 700; }
+    .fixed-task-item-sub { font-size: 0.72rem; color: var(--gray-600); margin-top: 2px; }
+    .fixed-task-actions { display: flex; gap: 6px; }
+
+    /* Sync Modal */
+    .sync-section {
+      background: var(--gray-50);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin-bottom: 14px;
+      border: 1px solid var(--gray-200);
+    }
+    .sync-section h3 { font-size: 0.88rem; font-weight: 700; margin-bottom: 8px; color: var(--navy-dark); }
+    .sync-code-display {
+      background: var(--navy-dark);
+      color: var(--gold-light);
+      font-family: monospace;
+      font-size: 1.1rem;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      letter-spacing: 2px;
+      text-align: center;
+      margin: 8px 0;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .status-badge.ok { background: #D1FAE5; color: #065F46; }
+    .status-badge.warn { background: #FEF3C7; color: #92400E; }
+    .status-badge.err { background: #FEE2E2; color: #991B1B; }
+
+    /* ======================== NOTES MODAL ======================== */
+    .notes-modal {
+      background: #FEFCE8;
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.22);
+      width: 360px;
+      max-width: 96vw;
+      max-height: 80vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-top: 6px solid #F59E0B;
+    }
+    .notes-tabs {
+      display: flex;
+      border-bottom: 1.5px solid #FDE68A;
+    }
+    .notes-tab {
+      flex: 1;
+      padding: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      border: none;
+      cursor: pointer;
+      background: transparent;
+      color: #92400E;
+      transition: background 0.15s;
+    }
+    .notes-tab.active {
+      background: #FEF3C7;
+      border-bottom: 2.5px solid #F59E0B;
+      color: #78350F;
+    }
+    .notes-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .notes-add-row {
+      display: flex;
+      gap: 6px;
+      padding: 8px 12px;
+      border-top: 1px solid #FDE68A;
+      background: #FFFBEB;
+    }
+    .notes-add-input {
+      flex: 1;
+      border: 1.5px solid #FDE68A;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.88rem;
+      background: white;
+      outline: none;
+      font-family: inherit;
+      direction: rtl;
+    }
+    .notes-add-input:focus { border-color: #F59E0B; }
+    .notes-add-btn {
+      background: #F59E0B;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    .notes-filter-bar {
+      display: flex;
+      gap: 4px;
+      padding: 6px 12px 0;
+    }
+    .notes-filter-btn {
+      padding: 3px 10px;
+      border-radius: 20px;
+      border: 1.5px solid #FDE68A;
+      background: transparent;
+      font-size: 0.75rem;
+      cursor: pointer;
+      color: #92400E;
+    }
+    .notes-filter-btn.active { background: #F59E0B; color: white; border-color: #F59E0B; }
+    .note-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: white;
+      border-radius: 8px;
+      padding: 8px 10px;
+      border: 1px solid #FDE68A;
+      font-size: 0.88rem;
+      direction: rtl;
+    }
+    .note-item.done-note { opacity: 0.5; text-decoration: line-through; }
+    .note-check {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      border: 2px solid #F59E0B;
+      cursor: pointer;
+      flex-shrink: 0;
+      background: transparent;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem;
+      transition: all 0.15s;
+    }
+    .note-check.checked { background: #F59E0B; color: white; border-color: #F59E0B; }
+    .note-text { flex: 1; line-height: 1.4; color: #1E293B; }
+    .note-delete {
+      background: none; border: none;
+      color: #FCA5A5; cursor: pointer;
+      font-size: 0.8rem; flex-shrink: 0;
+      padding: 2px 4px;
+    }
+    .note-delete:hover { color: #DC2626; }
+    .notes-empty {
+      text-align: center;
+      color: #A16207;
+      font-size: 0.85rem;
+      padding: 24px 0;
+      opacity: 0.7;
+    }
+    /* ======================== SCHEDULE ITEMS ======================== */
+    .schedule-item {
+      background: linear-gradient(135deg, #EFF6FF, #DBEAFE);
+      border: 1px solid #93C5FD;
+      border-right: 3px solid #2563EB;
+      border-radius: 8px;
+      padding: 7px 10px;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.8rem;
+      position: relative;
+    }
+    .schedule-item.done-sched {
+      opacity: 0.55;
+      text-decoration: line-through;
+    }
+    .schedule-dot {
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      border: 2px solid #2563EB;
+      flex-shrink: 0;
+      cursor: pointer;
+      margin-top: 2px;
+      background: white;
+      transition: all 0.15s;
+    }
+    .schedule-dot.checked {
+      background: #2563EB;
+      border-color: #2563EB;
+    }
+    .schedule-time {
+      color: #1D4ED8;
+      font-weight: 800;
+      font-size: 0.75rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .schedule-title {
+      flex: 1;
+      color: #1E3A5F;
+      line-height: 1.3;
+    }
+    .schedule-delete {
+      background: none;
+      border: none;
+      color: #93C5FD;
+      cursor: pointer;
+      font-size: 0.75rem;
+      padding: 0 2px;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+    .schedule-delete:hover { color: #DC2626; }
+    .schedule-section-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #2563EB;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+      margin-top: 6px;
+      opacity: 0.7;
+    }
+    /* Schedule modal */
+    #schedule-modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:1000; align-items:center; justify-content:center; }
+    #schedule-modal {
+      background: white;
+      border-radius: 16px;
+      padding: 28px;
+      width: 90%;
+      max-width: 560px;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    #schedule-text-input {
+      width: 100%;
+      min-height: 200px;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 10px;
+      padding: 12px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      direction: rtl;
+      resize: vertical;
+      outline: none;
+      margin: 14px 0;
+      line-height: 1.6;
+    }
+    #schedule-text-input:focus { border-color: #2563EB; }
+    .schedule-btn-toggle {
+      background: rgba(255,255,255,0.1);
+      border: 1.5px solid rgba(255,255,255,0.2);
+      border-radius: 20px;
+      color: white;
+      padding: 6px 14px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .schedule-btn-toggle.active {
+      background: #2563EB;
+      border-color: #2563EB;
+    }
+
+    /* Toast notifications */
+    #toast-container {
+      position: fixed;
+      bottom: 24px;
+      left: 24px;
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toast {
+      background: var(--navy-dark);
+      color: var(--white);
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      border-right: 4px solid var(--gold);
+      animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.5s forwards;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .toast.success { border-right-color: #10B981; }
+    .toast.error { border-right-color: #EF4444; }
+    @keyframes slideIn { from { transform: translateX(-100%); opacity:0; } to { transform:translateX(0); opacity:1; } }
+    @keyframes fadeOut { to { opacity:0; transform:translateX(-100%); } }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 30px 20px;
+      color: var(--gray-400);
+    }
+    .empty-state .empty-icon { font-size: 2.4rem; margin-bottom: 10px; opacity: 0.85; }
+    .empty-state p { font-size: 0.85rem; font-weight: 600; }
+    .empty-state .empty-sub { font-size: 0.72rem; font-weight: 400; color: var(--gray-300); margin-top: 3px; }
+
+    /* Loading */
+    .loading-bar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--gold), var(--navy-light), var(--gold));
+      background-size: 200% 100%;
+      animation: loadingAnim 1.5s infinite;
+      z-index: 9999;
+    }
+    @keyframes loadingAnim { 0%{background-position:0%} 100%{background-position:200%} }
+
+    /* Tabs in modals */
+    .tab-bar {
+      display: flex;
+      border-bottom: 2px solid var(--gray-200);
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      padding: 8px 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--gray-400);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      transition: var(--transition);
+    }
+    .tab-btn.active { color: var(--navy-dark); border-bottom-color: var(--navy-dark); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ======================== PRINT STYLES ======================== */
+    #print-header { display: none; }
+
+    @page { size: A4 landscape; margin: 0.7cm; }
+
+    /* ======================== RESPONSIVE ======================== */
+    @media(max-width: 768px) {
+      header { padding: 0; }
+
+      .header-main {
+        flex-wrap: wrap;
+        padding: 0;
+        gap: 0;
+        align-items: center;
+      }
+
+      /* ── שורה 1: לוגו + כותרת — רוחב מלא ── */
+      .logo-area {
+        order: 1;
+        width: 100%;
+        flex: none;
+        gap: 10px;
+        padding: 10px 14px 8px;
+        align-items: center;
+        justify-content: flex-end;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+      }
+      .logo-img.logo-916 { display: none; }
+      .logo-img { height: 32px !important; }
+      .logo-text { gap: 1px; }
+      .logo-text h1 { font-size: 1rem; white-space: nowrap; line-height: 1.2; }
+      .logo-text p { font-size: 0.7rem; opacity: 0.8; display: block !important; white-space: nowrap; }
+
+      /* ── שורה 2: ניווט — pills + חצים + תאריך + היום ── */
+      .header-center {
+        order: 2;
+        width: 100%;
+        flex: none;
+        flex-direction: row;
+        gap: 8px;
+        padding: 7px 14px;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+      }
+      .header-center::-webkit-scrollbar { display: none; }
+
+      .view-pills {
+        background: rgba(255,255,255,0.08);
+        border-radius: 20px;
+        padding: 2px;
+        gap: 0;
+        display: flex;
+        flex-shrink: 0;
+      }
+      .view-pill {
+        padding: 5px 11px;
+        font-size: 0.76rem;
+        border-radius: 16px;
+        border: none;
+        background: transparent;
+        white-space: nowrap;
+      }
+      .view-pill.active { background: var(--gold); color: var(--navy-dark); }
+
+      .date-nav { gap: 8px; flex-shrink: 0; align-items: center; }
+      .nav-btn { width: 30px; height: 30px; font-size: 1.1rem; flex-shrink: 0; }
+      #current-period-label { font-size: 0.82rem; min-width: 0; text-align: center; white-space: nowrap; }
+      #btn-today {
+        font-size: 0.74rem;
+        padding: 5px 13px;
+        border-radius: 16px;
+        flex-shrink: 0;
+        white-space: nowrap;
+      }
+
+      /* ── שורה 3: כפתורי פעולה — גלילה אופקית ── */
+      .header-actions {
+        order: 3;
+        width: 100%;
+        flex: none;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 8px;
+        padding: 8px 14px;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        align-items: center;
+        justify-content: flex-end;
+      }
+      .header-actions::-webkit-scrollbar { display: none; }
+      .action-btn {
+        width: 36px; height: 36px;
+        min-width: 36px;
+        padding: 0;
+        border-radius: 50%;
+        font-size: 1rem;
+        display: flex; align-items: center; justify-content: center;
+        flex-shrink: 0;
+      }
+      .action-btn span { display: none; }
+      #user-info {
+        padding: 0;
+        background: transparent;
+        border: none;
+        gap: 5px;
+        flex-shrink: 0;
+      }
+      #user-name { display: none; }
+      #user-avatar { width: 30px; height: 30px; }
+      #user-info button {
+        font-size: 0.7rem;
+        padding: 3px 8px;
+        background: rgba(255,255,255,0.12);
+        border-radius: 8px;
+        color: #CBD5E1;
+        border: none;
+      }
+
+      /* ── Filter bar ── */
+      .header-filter-bar {
+        padding: 6px 12px 8px;
+        gap: 6px;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        border-top: 1px solid rgba(255,255,255,0.08);
+      }
+      .header-filter-bar::-webkit-scrollbar { display: none; }
+      .search-input { width: 120px; min-width: 120px; font-size: 0.78rem; padding: 5px 10px; }
+      .filter-btn { padding: 5px 10px; font-size: 0.74rem; white-space: nowrap; }
+
+      /* Main */
+      #main-content { padding: 8px; }
+
+      /* Week view — stack days vertically */
+      .week-view { gap: 10px; }
+      .day-column { min-height: 180px; }
+      .day-col-date-num { font-size: 1.4rem !important; }
+      .tasks-area { max-height: 300px; overflow-y: auto; }
+
+      /* Month view */
+      .month-cell { min-height: 55px !important; padding: 4px !important; }
+      .cell-day-num { font-size: 0.8rem; }
+      .cell-task-chip { font-size: 0.6rem !important; padding: 1px 3px !important; }
+      .cell-holiday, .cell-event { font-size: 0.58rem; }
+
+      /* Modals — bottom sheet */
+      .modal-overlay { align-items: flex-end !important; padding: 0 !important; }
+      .modal {
+        width: 100% !important;
+        max-width: 100% !important;
+        border-radius: 20px 20px 0 0 !important;
+        max-height: 88vh !important;
+        overflow-y: auto !important;
+      }
+
+      /* Task cards */
+      .task-card { padding: 8px 10px; }
+      .task-title { font-size: 0.85rem; }
+
+      /* Day footer buttons */
+      .day-footer button { font-size: 0.78rem; padding: 8px 4px; }
+    }
+
+    @media(max-width: 480px) {
+      .view-pill { padding: 4px 7px; font-size: 0.7rem; }
+      .logo-img.logo-916 { display: none; }
+      .logo-text h1 { font-size: 0.85rem; }
+      .nav-btn { width: 28px; height: 28px; font-size: 1rem; }
+      #current-period-label { font-size: 0.82rem; min-width: 80px; }
+      .action-btn { padding: 5px 7px; }
+      .header-filter-bar { padding: 4px 0 8px; }
+    }
+
+    /* Divider */
+    .section-divider {
+      display: flex; align-items: center; gap: 12px;
+      margin: 16px 0; color: var(--gray-400); font-size: 0.78rem;
+    }
+    .section-divider::before, .section-divider::after {
+      content: ''; flex: 1; height: 1px; background: var(--gray-200);
+    }
+
+    /* Priority indicator */
+    .priority-high { box-shadow: 0 0 0 2px #EF4444 !important; }
+    .priority-low { opacity: 0.75; }
+    /* ======================== MOBILE DAY STRIP ======================== */
+    .mobile-week-view { display: flex; flex-direction: column; gap: 0; }
+
+    .mobile-day-strip {
+      display: flex;
+      gap: 4px;
+      padding: 10px 8px;
+      background: var(--navy-dark);
+      border-radius: 14px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .mobile-day-strip::-webkit-scrollbar { display: none; }
+
+    .day-strip-item {
+      flex: 1;
+      min-width: 54px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 8px 4px 6px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s;
+      position: relative;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .day-strip-item:active { opacity: 0.8; }
+    .day-strip-item.selected { background: var(--gold); }
+    .day-strip-item.today:not(.selected) { border: 2px solid var(--gold); }
+
+    .day-strip-name {
+      font-size: 0.68rem;
+      color: rgba(255,255,255,0.6);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .day-strip-item.selected .day-strip-name { color: var(--navy-dark); }
+    .day-strip-item.today:not(.selected) .day-strip-name { color: var(--gold-light); }
+
+    .day-strip-num {
+      font-size: 1.15rem;
+      color: white;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .day-strip-item.selected .day-strip-num { color: var(--navy-dark); }
+    .day-strip-item.today:not(.selected) .day-strip-num { color: var(--gold-light); }
+
+    .day-strip-badge {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      background: var(--navy-light);
+      color: white;
+      font-size: 0.58rem;
+      font-weight: 800;
+      min-width: 14px;
+      height: 14px;
+      border-radius: 7px;
+      padding: 0 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .day-strip-item.selected .day-strip-badge { background: var(--navy-dark); color: var(--gold); }
+
+    /* Mobile single day column — make it fuller */
+    @media(max-width: 768px) {
+      .mobile-week-view .day-column {
+        min-height: calc(100vh - 220px);
+        border-radius: 14px;
+      }
+      .mobile-week-view .tasks-area { max-height: none; overflow-y: visible; }
+      .mobile-week-view .day-footer { position: sticky; bottom: 0; background: white; padding-bottom: 12px; border-radius: 0 0 14px 14px; z-index: 10; }
+    }
+
+    /* Done state */
+    .task-card.done { background: #F0FDF4; border-right-color: #10B981; opacity: 0.94; }
+    .task-card.done .task-title { text-decoration: line-through; color: var(--gray-400); }
+    .done-btn {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      border: 2px solid var(--gray-300);
+      background: transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: var(--transition);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem;
+    }
+    .done-btn:hover { border-color: #10B981; background: #D1FAE5; }
+    .done-btn.checked { background: #10B981; border-color: #10B981; color: white; }
+    .notdone-btn {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      border: 2px solid var(--gray-300);
+      background: transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: var(--transition);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem;
+    }
+    .notdone-btn:hover { border-color: #EF4444; background: #FEE2E2; }
+    .notdone-btn.checked { background: #EF4444; border-color: #EF4444; color: white; }
+    .task-card.not-done { background: #FEF2F2; border-right-color: #EF4444; opacity: 0.94; }
+    .task-card.not-done .task-title { text-decoration: line-through; color: #EF4444; }
+
+    .unit-card {
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      padding: 16px 10px; border-radius: 14px; border: 2px solid #E2E8F0;
+      cursor: pointer; transition: all 0.15s; background: #F8FAFC;
+    }
+    .unit-card:hover { border-color: #C9A84C; background: #FFFBEB; transform: translateY(-2px); }
+    .unit-card.selected { border-color: #0A2647; background: #EFF6FF; }
+    .unit-card img { width: 64px; height: 64px; object-fit: contain; }
+    .unit-card span { font-size: 0.82rem; font-weight: 700; color: #0A2647; text-align: center; }
+  </style>
+  <style id="print-css" media="print">
+
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+
+      #app-header, #toast-container, .modal-overlay, #update-banner { display: none !important; }
+      body { background: white !important; font-family: 'Arial Hebrew', Arial, sans-serif; font-size: 13px; }
+      #main-content { padding: 0; }
+
+      /* Default (weekly): hide month/year */
+      .month-view, .year-view { display: none !important; }
+      /* Monthly mode: hide week, show month */
+      body.print-monthly .week-view,
+      body.print-monthly .mobile-week-view { display: none !important; }
+      body.print-monthly .month-view { display: block !important; }
+
+      /* Print header */
+      #print-header {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 14px;
+        background: #0A2647 !important;
+        color: white;
+        border-radius: 8px;
+        margin-bottom: 8px;
+      }
+      .print-header-logos { display: flex; align-items: center; gap: 10px; }
+      .print-header-logos img { height: 38px; width: auto; }
+      .print-header-title { text-align: center; flex: 1; }
+      .print-header-title h2 { color: #C9A84C !important; font-size: 1.2rem; font-weight: 800; margin: 0; }
+      .print-header-title p { color: #CBD5E1 !important; font-size: 0.82rem; margin: 3px 0 0; }
+      .print-header-date { display: none !important; }
+
+      /* Week grid */
+      .week-view {
+        display: grid !important;
+        grid-template-columns: repeat(5, 1fr) !important;
+        align-items: start !important;
+        gap: 6px;
+      }
+      .day-column {
+        min-height: auto;
+        border: 2px solid #0A2647 !important;
+        border-radius: 8px;
+        overflow: visible !important;
+        break-inside: avoid;
+      }
+      .day-col-header {
+        background: #0A2647 !important;
+        padding: 6px 10px !important;
+      }
+      .day-col-name { color: #C9A84C !important; font-size: 0.85rem !important; font-weight: 700 !important; }
+      .day-col-date-num { font-size: 1.2rem !important; color: white !important; font-weight: 900 !important; }
+      .day-col-date { font-size: 0.7rem !important; color: #CBD5E1 !important; }
+      .day-holidays-area {
+        background: #FFF8E7 !important;
+        border-bottom: 1px solid #F59E0B !important;
+      }
+      .holiday-pill {
+        background: #F59E0B !important;
+        color: #000 !important;
+        font-size: 0.75rem !important;
+        font-weight: 700 !important;
+        padding: 3px 8px !important;
+        border-radius: 4px !important;
+      }
+      .tasks-area { padding: 6px !important; gap: 4px !important; overflow: visible !important; }
+      .task-card {
+        border-radius: 5px !important;
+        padding: 5px 8px !important;
+        break-inside: avoid;
+        border: 1px solid #94a3b8 !important;
+        border-right-width: 5px !important;
+        border-right-color: #334155 !important;
+        background: #ffffff !important;
+        box-shadow: none !important;
+      }
+      .task-title { font-size: 0.8rem !important; font-weight: 700 !important; color: #0f172a !important; line-height: 1.25 !important; }
+      .task-desc { font-size: 0.68rem !important; color: #334155 !important; margin-top: 1px !important; }
+      .task-actions, .add-task-btn, .day-footer, .done-btn, .notdone-btn { display: none !important; }
+      .drag-handle { display: none !important; }
+      .empty-state { display: none !important; }
+
+      /* Task status must be readable in black & white — clear text marker, no ambiguous strikethrough */
+      .task-card.done, .task-card.not-done { background: #ffffff !important; opacity: 1 !important; }
+      .task-card.done .task-title, .task-card.not-done .task-title { text-decoration: none !important; color: #0f172a !important; }
+      .task-card.done { border-right-color: #166534 !important; }
+      .task-card.not-done { border-right-color: #991b1b !important; }
+      .task-card.done .task-title::before {
+        content: "\2713 \05D1\05D5\05E6\05E2  ";
+        font-weight: 800; color: #166534;
+      }
+      .task-card.not-done .task-title::before {
+        content: "\2717 \05DC\05D0 \05D1\05D5\05E6\05E2  ";
+        font-weight: 800; color: #991b1b;
+      }
+
+      /* Schedule (לו"ז) is screen-only — hidden from printouts */
+      .schedule-section-label, .schedule-item { display: none !important; }
+
+      /* Event pills — hide edit/delete controls and make B&W friendly */
+      .delete-event-btn { display: none !important; }
+      .event-pill {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border: 1px solid #94a3b8 !important;
+        border-right: 3px solid #334155 !important;
+        border-radius: 4px !important;
+        font-size: 0.68rem !important;
+        font-weight: 700 !important;
+      }
+
+      /* ── Monthly print styles ── */
+      body.print-monthly .month-view {
+        box-shadow: none !important;
+        border-radius: 0 !important;
+      }
+      body.print-monthly .month-view-header {
+        background: #0A2647 !important;
+      }
+      body.print-monthly .month-cell {
+        min-height: 100px !important;
+        padding: 5px 6px !important;
+        cursor: default !important;
+        break-inside: avoid;
+      }
+      body.print-monthly .month-cell.other-month { opacity: 0.3; }
+      body.print-monthly .month-cell.today {
+        background: rgba(10,38,71,0.08) !important;
+        outline: 2px solid #0A2647 !important;
+      }
+      body.print-monthly .month-cell.weekend-cell {
+        background: #FFF5F5 !important;
+      }
+      body.print-monthly .cell-day-num { font-size: 0.9rem !important; font-weight: 700 !important; margin-bottom: 3px !important; }
+      body.print-monthly .cell-task-chip {
+        font-size: 0.7rem !important;
+        font-weight: 600 !important;
+        padding: 2px 5px !important;
+        margin-bottom: 2px !important;
+        display: block !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      body.print-monthly .cell-holiday,
+      body.print-monthly .cell-event {
+        font-size: 0.65rem !important;
+        padding: 1px 4px !important;
+      }
+      body.print-monthly .cell-more { font-size: 0.68rem !important; color: #64748B; }
+      body.print-monthly .cell-add-btn { display: none !important; }
+
+      /* Footer line */
+      #print-footer {
+        display: block !important;
+        text-align: center;
+        font-size: 0.65rem;
+        color: #94A3B8;
+        margin-top: 8px;
+        border-top: 1px solid #E2E8F0;
+        padding-top: 4px;
+      }
+  </style>
+</head>
+<body>
+
+<!-- Update banner -->
+<div id="update-banner" style="display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0A2647;color:white;padding:12px 20px;border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,0.35);z-index:9999;align-items:center;gap:12px;font-family:inherit;font-size:0.9rem;border:1.5px solid #C9A84C;direction:rtl;">
+  <span>🔄 יש גרסה חדשה!</span>
+  <button id="btn-do-update" style="background:#C9A84C;color:#0A2647;border:none;border-radius:8px;padding:6px 14px;font-weight:700;cursor:pointer;font-size:0.85rem;">עדכן עכשיו</button>
+</div>
+
+<!-- ======================== LOCK SCREEN ======================== -->
+<div id="lock-screen" style="
+  position:fixed;inset:0;z-index:9999;
+  background:linear-gradient(135deg,#0A2647 0%,#144272 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:20px;
+">
+  <img src="https://upload.wikimedia.org/wikipedia/commons/3/3b/%D7%A1%D7%9E%D7%9C_%D7%93%D7%91%D7%95%D7%A8%D7%99%D7%9D.png" style="height:80px;filter:drop-shadow(0 4px 8px rgba(0,0,0,0.4))">
+  <div style="text-align:center;">
+    <h1 style="color:#C9A84C;font-size:1.5rem;font-weight:800;margin-bottom:4px;">תוכנית עבודה</h1>
+    <p style="color:#94A3B8;font-size:0.85rem;">מוקד לוגיסטיקה 916 | בסיס אשדוד</p>
+  </div>
+  <div style="background:rgba(255,255,255,0.07);border-radius:16px;padding:28px 32px;width:300px;text-align:center;">
+    <p style="color:#CBD5E1;font-size:0.9rem;margin-bottom:20px;">כניסה לאפליקציה</p>
+    <button onclick="signInWithGoogle()" id="google-signin-btn" style="
+      width:100%;padding:14px 20px;
+      background:white;color:#333;
+      font-weight:700;font-size:0.95rem;
+      border:none;border-radius:10px;cursor:pointer;
+      display:flex;align-items:center;justify-content:center;gap:10px;
+      box-shadow:0 2px 8px rgba(0,0,0,0.3);
+      transition:opacity 0.2s;">
+      <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+      כניסה עם Google
+    </button>
+    <div id="lock-error" style="color:#F87171;font-size:0.78rem;margin-top:12px;min-height:18px;"></div>
+  </div>
+  <p style="color:#475569;font-size:0.7rem;">© כל הזכויות שמורות נאור סעדי</p>
+</div>
+
+<!-- ======================== ACCESS DENIED SCREEN ======================== -->
+<div id="access-denied-screen" style="
+  display:none;position:fixed;inset:0;z-index:9999;
+  background:linear-gradient(135deg,#0A2647 0%,#144272 100%);
+  flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;
+">
+  <div style="font-size:3rem;">🔒</div>
+  <div style="text-align:center;max-width:340px;">
+    <h1 style="color:#C9A84C;font-size:1.4rem;font-weight:800;margin-bottom:10px;">אין לך הרשאה</h1>
+    <p style="color:#CBD5E1;font-size:0.9rem;line-height:1.6;">
+      החשבון <span id="denied-email" style="color:#fff;font-weight:700;"></span> אינו מורשה לאפליקציה.<br>
+      פנה למנהל המערכת כדי לקבל גישה.
+    </p>
+  </div>
+  <button onclick="signOutUser()" style="
+    padding:12px 28px;background:rgba(255,255,255,0.1);color:#fff;
+    border:1.5px solid #C9A84C;border-radius:10px;cursor:pointer;
+    font-weight:700;font-size:0.9rem;">
+    התנתק ונסה חשבון אחר
+  </button>
+</div>
+
+<!-- ======================== EVENT MODAL ======================== -->
+<div class="modal-overlay" id="event-modal-overlay">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-header">
+      <h2 class="modal-title">🗓️ הוסף אירוע</h2>
+      <button class="modal-close" onclick="closeModal('event-modal-overlay')">✕</button>
+    </div>
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:14px;">
+      <div>
+        <label class="form-label">כותרת האירוע</label>
+        <input id="event-title-input" type="text" class="form-input" placeholder="לדוגמה: טקס, אירוע יחידתי...">
+      </div>
+      <div style="display:flex;gap:10px;">
+        <div style="flex:1;">
+          <label class="form-label">תאריך התחלה</label>
+          <input id="event-date-input" type="date" class="form-input" oninput="validateEventDates()">
+        </div>
+        <div style="flex:1;">
+          <label class="form-label">תאריך סיום <span style="font-size:0.75rem;color:#94A3B8;">(אופציונלי)</span></label>
+          <input id="event-end-date-input" type="date" class="form-input" oninput="validateEventDates()">
+        </div>
+      </div>
+      <div id="event-date-warning" style="display:none;color:#EF4444;font-size:0.8rem;padding:6px 10px;background:#FEF2F2;border-radius:8px;">⚠️ תאריך הסיום חייב להיות אחרי תאריך ההתחלה</div>
+      <div style="display:flex;align-items:center;gap:10px;background:#F8FAFC;border-radius:10px;padding:12px;">
+        <input type="checkbox" id="event-yearly-cb" style="width:18px;height:18px;cursor:pointer;">
+        <label for="event-yearly-cb" style="font-size:0.88rem;font-weight:700;color:#0A2647;cursor:pointer;">חזרה שנתית — יופיע בכל שנה באותו תאריך</label>
+      </div>
+      <div>
+        <label class="form-label">צבע</label>
+        <div id="event-color-picker" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+      </div>
+      <button onclick="saveEvent()" class="btn-primary" style="width:100%;padding:12px;background:linear-gradient(135deg,#3B82F6,#1D4ED8);">
+        שמור אירוע
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== ADMIN PANEL MODAL ======================== -->
+<div id="admin-modal-overlay" style="display:none;position:fixed;inset:0;z-index:8000;background:rgba(0,0,0,0.6);align-items:center;justify-content:center;">
+  <div style="background:white;border-radius:16px;width:500px;max-width:95vw;max-height:80vh;overflow:hidden;display:flex;flex-direction:column;">
+    <div style="background:#0A2647;padding:20px 24px;display:flex;align-items:center;justify-content:space-between;">
+      <h2 style="color:#C9A84C;font-size:1.1rem;font-weight:800;">👑 פאנל מנהל</h2>
+      <button onclick="document.getElementById('admin-modal-overlay').style.display='none'" style="background:none;border:none;color:white;font-size:1.4rem;cursor:pointer;">✕</button>
+    </div>
+    <div style="padding:20px;overflow-y:auto;flex:1;">
+
+      <!-- ====== ניהול הרשאות ====== -->
+      <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:16px;margin-bottom:20px;">
+        <p style="color:#0A2647;font-size:0.92rem;font-weight:800;margin-bottom:4px;">🔑 ניהול הרשאות</p>
+        <p style="color:#94A3B8;font-size:0.78rem;margin-bottom:12px;">רק מיילים ברשימה הזו יכולים להיכנס לאפליקציה</p>
+        <div style="display:flex;gap:8px;margin-bottom:14px;">
+          <input id="allowed-email-input" type="email" placeholder="email@example.com" dir="ltr"
+            style="flex:1;padding:10px 12px;border:1px solid #CBD5E1;border-radius:8px;font-size:0.85rem;text-align:left;"
+            onkeydown="if(event.key==='Enter')addAllowedUser()">
+          <button onclick="addAllowedUser()" style="background:#C9A84C;color:#0A2647;border:none;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:0.85rem;white-space:nowrap;">+ הוסף</button>
+        </div>
+        <div id="allowed-users-list" style="display:flex;flex-direction:column;gap:6px;">טוען...</div>
+      </div>
+
+      <p style="color:#475569;font-size:0.85rem;margin-bottom:16px;">משתמשים שנכנסו לאפליקציה:</p>
+      <div id="admin-users-list">טוען...</div>
+
+      <!-- ====== יומן פעולות ====== -->
+      <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:16px;margin-top:20px;">
+        <p style="color:#0A2647;font-size:0.92rem;font-weight:800;margin-bottom:4px;">📜 יומן פעולות</p>
+        <p style="color:#94A3B8;font-size:0.78rem;margin-bottom:12px;">כניסות, שינויי הרשאות ושיתופים. אי אפשר למחוק או לשנות רשומות.</p>
+        <div id="audit-log-list" style="display:flex;flex-direction:column;gap:6px;">טוען...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading bar -->
+<div class="loading-bar" id="loading-bar" style="display:none"></div>
+
+<!-- ======================== UNIT SELECTOR MODAL ======================== -->
+<div id="unit-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:3000;align-items:center;justify-content:center;padding:16px;">
+  <div style="background:white;border-radius:20px;padding:28px 24px;max-width:480px;width:100%;max-height:90vh;overflow-y:auto;direction:rtl;text-align:right;">
+    <h2 style="font-size:1.2rem;font-weight:800;color:#0A2647;margin:0 0 6px;">ברוך הבא!</h2>
+    <p style="font-size:0.88rem;color:#64748B;margin:0 0 20px;">בחר את היחידה שלך — תוכל לשנות בהמשך</p>
+    <div id="unit-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">
+      <div class="unit-card" onclick="selectUnit('אשדוד')" data-unit="אשדוד">
+        <img src="icons/אשדוד.png" alt="אשדוד">
+        <span>בסיס אשדוד</span>
+      </div>
+      <div class="unit-card" onclick="selectUnit('קריה')" data-unit="קריה">
+        <img src="icons/בסיס קריה.png" alt="קריה">
+        <span>בסיס הקריה</span>
+      </div>
+      <div class="unit-card" onclick="selectUnit('בח')" data-unit="בח">
+        <img src="icons/חיפה.png" alt="בח">
+        <span>בסיס חיפה (ב"ח)</span>
+      </div>
+      <div class="unit-card" onclick="selectUnit('זירת ים סוף')" data-unit="זירת ים סוף">
+        <img src="icons/זירת ם סוף.png" alt="זירת ים סוף">
+        <span>זירת ים סוף</span>
+      </div>
+      <div class="unit-card" onclick="selectUnit('עתלית')" data-unit="עתלית">
+        <img src="icons/עתלית.png" alt="עתלית">
+        <span>בסיס עתלית</span>
+      </div>
+      <div class="unit-card" onclick="selectUnit('מספנה')" data-unit="מספנה">
+        <img src="icons/מספנה.png" alt="מספנה">
+        <span>מספנה</span>
+      </div>
+      <div class="unit-card" onclick="selectUnit('בהד')" data-unit="בהד" style="grid-column:span 2;max-width:200px;margin:0 auto;width:100%;">
+        <img src="icons/בהד חיל הים.png" alt="בהד">
+        <span>בה"ד חיל הים</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== SUBTITLE EDIT MODAL ======================== -->
+<div id="subtitle-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:3000;align-items:center;justify-content:center;padding:16px;">
+  <div style="background:white;border-radius:16px;padding:24px;max-width:360px;width:100%;direction:rtl;">
+    <h3 style="margin:0 0 14px;color:#0A2647;font-size:1rem;">עריכת כיתובים</h3>
+    <label style="display:block;font-size:0.8rem;color:#64748B;margin-bottom:5px;">כיתוב כותרת</label>
+    <input id="subtitle-input" type="text" placeholder="לדוגמה: מחלקת לוגיסטיקה" style="width:100%;padding:10px 12px;border:1.5px solid #CBD5E1;border-radius:10px;font-size:0.95rem;direction:rtl;box-sizing:border-box;font-family:inherit;">
+    <label style="display:block;font-size:0.8rem;color:#64748B;margin:14px 0 5px;">כיתוב תחתית להדפסה</label>
+    <input id="footer-input" type="text" placeholder="לדוגמה: מוקד לוגיסטיקה אטלי" style="width:100%;padding:10px 12px;border:1.5px solid #CBD5E1;border-radius:10px;font-size:0.95rem;direction:rtl;box-sizing:border-box;font-family:inherit;">
+    <div style="display:flex;gap:10px;margin-top:14px;justify-content:flex-end;">
+      <button onclick="cancelEditSubtitle()" style="padding:8px 18px;border-radius:10px;border:1.5px solid #CBD5E1;background:white;cursor:pointer;font-size:0.88rem;">ביטול</button>
+      <button onclick="saveSubtitle()" style="padding:8px 18px;border-radius:10px;border:none;background:#0A2647;color:white;cursor:pointer;font-size:0.88rem;font-weight:700;">שמור</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== HEADER ======================== -->
+<header id="app-header">
+  <div class="header-main">
+    <div class="logo-area">
+      <img id="logo-left" class="logo-img logo-916" src="https://upload.wikimedia.org/wikipedia/commons/3/3b/%D7%A1%D7%9E%D7%9C_%D7%93%D7%91%D7%95%D7%A8%D7%99%D7%9D.png" alt="לוגו שמאל">
+      <div class="logo-text">
+        <h1>תוכנית עבודה</h1>
+        <p id="logo-subtitle" style="display:flex;align-items:center;gap:4px;flex-wrap:nowrap;">
+          <button id="subtitle-edit-btn" onclick="startEditSubtitle()" title="ערוך מחלקה" style="background:none;border:none;cursor:pointer;font-size:0.75rem;padding:0;opacity:0.65;color:white;line-height:1;flex-shrink:0;">✏️</button>
+          <span id="subtitle-custom">פלגת 916</span>
+          <span style="opacity:0.6;">&nbsp;|&nbsp;</span>
+          <span id="subtitle-unit">בסיס אשדוד</span>
+        </p>
+      </div>
+      <img id="logo-right" class="logo-img" src="icons/אשדוד.png" alt="לוגו יחידה">
+    </div>
+
+    <div class="header-center">
+      <div class="view-pills">
+        <button class="view-pill active" data-view="year">שנתי</button>
+        <button class="view-pill" data-view="month">חודשי</button>
+        <button class="view-pill" data-view="week">שבועי</button>
+      </div>
+      <div class="date-nav">
+        <button class="nav-btn" id="btn-prev" title="הקודם">‹</button>
+        <span id="current-period-label">2026</span>
+        <button class="nav-btn" id="btn-next" title="הבא">›</button>
+      </div>
+      <button id="btn-today">היום</button>
+    </div>
+
+    <div class="header-actions">
+      <button class="action-btn" id="btn-fixed-tasks" title="משימות קבועות">
+        📌 <span>קבועות</span>
+      </button>
+      <button class="action-btn gold" id="btn-add-task" title="הוסף משימה">
+        ＋ <span>משימה</span>
+      </button>
+      <button class="action-btn" id="btn-add-event" title="הוסף אירוע" onclick="openAddEvent(null)" style="background:#EFF6FF;color:#1D4ED8;border:1.5px solid #BFDBFE;">
+        🗓️ <span>אירוע</span>
+      </button>
+      <div style="position:relative;">
+        <button class="action-btn" id="btn-print" title="הדפסה/PDF" onclick="togglePrintMenu(event)">
+          🖨️ <span>הדפס</span>
+        </button>
+        <div id="print-menu" style="display:none;position:absolute;top:calc(100% + 6px);left:0;background:white;border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,0.18);border:1px solid #E2E8F0;overflow:hidden;z-index:500;min-width:170px;">
+          <button onclick="printWeekly()" style="display:flex;align-items:center;gap:10px;padding:11px 16px;width:100%;border:none;background:none;cursor:pointer;font-size:0.85rem;color:#0A2647;font-weight:700;font-family:inherit;direction:rtl;transition:background 0.1s;" onmouseover="this.style.background='#F8FAFC'" onmouseout="this.style.background='none'">📅 הדפסה שבועית</button>
+          <div style="height:1px;background:#E2E8F0;margin:0 12px;"></div>
+          <button onclick="printMonthly()" style="display:flex;align-items:center;gap:10px;padding:11px 16px;width:100%;border:none;background:none;cursor:pointer;font-size:0.85rem;color:#0A2647;font-weight:700;font-family:inherit;direction:rtl;transition:background 0.1s;" onmouseover="this.style.background='#F8FAFC'" onmouseout="this.style.background='none'">📆 הדפסה חודשית</button>
+          <div style="height:1px;background:#E2E8F0;margin:0 12px;"></div>
+          <button onclick="exportPDF('week')" style="display:flex;align-items:center;gap:10px;padding:11px 16px;width:100%;border:none;background:none;cursor:pointer;font-size:0.85rem;color:#0A2647;font-weight:700;font-family:inherit;direction:rtl;transition:background 0.1s;" onmouseover="this.style.background='#F8FAFC'" onmouseout="this.style.background='none'">📄 שמור PDF שבועי</button>
+          <div style="height:1px;background:#E2E8F0;margin:0 12px;"></div>
+          <button onclick="exportPDF('month')" style="display:flex;align-items:center;gap:10px;padding:11px 16px;width:100%;border:none;background:none;cursor:pointer;font-size:0.85rem;color:#0A2647;font-weight:700;font-family:inherit;direction:rtl;transition:background 0.1s;" onmouseover="this.style.background='#F8FAFC'" onmouseout="this.style.background='none'">📄 שמור PDF חודשי</button>
+        </div>
+      </div>
+      <button class="action-btn" id="btn-sync" title="סנכרון">
+        🔄 <span id="sync-label">סנכרון</span>
+        <span class="sync-dot" id="sync-dot"></span>
+      </button>
+      <button class="action-btn gold" id="btn-new-design" title="לעיצוב החדש" onclick="openNewDesign()" style="display:none;">
+        ✨ <span>עיצוב חדש</span>
+      </button>
+      <button class="action-btn" id="btn-admin" title="פאנל מנהל" onclick="openAdminPanel()" style="display:none;">
+        👑 <span>מנהל</span>
+      </button>
+      <div id="user-info" style="display:none;align-items:center;gap:8px;background:rgba(255,255,255,0.08);border-radius:10px;padding:6px 12px;">
+        <img id="user-avatar" src="" style="width:28px;height:28px;border-radius:50%;border:2px solid #C9A84C;" onerror="this.style.display='none'">
+        <span id="user-name" style="color:white;font-size:0.82rem;font-weight:600;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+        <button onclick="signOutUser()" title="יציאה" style="background:none;border:none;color:#94A3B8;cursor:pointer;font-size:0.8rem;padding:2px 4px;">יציאה</button>
+      </div>
+    </div>
+  </div>
+  <div class="header-filter-bar">
+    <button class="schedule-btn-toggle" id="btn-search-toggle" onclick="toggleSearch()" title="חיפוש משימה">🔍</button>
+    <input type="text" class="search-input" id="search-input" placeholder="חיפוש..." oninput="state.searchQuery=this.value.trim();render();" style="display:none;width:110px;">
+    <span class="filter-label" style="margin-right:4px;">סינון:</span>
+    <button class="filter-btn active" data-filter="all" onclick="setFilter('all')">הכל</button>
+    <button class="filter-btn" data-filter="pending" onclick="setFilter('pending')">לא בוצע</button>
+    <button class="filter-btn" data-filter="done" onclick="setFilter('done')">בוצע ✓</button>
+    <span id="filter-counter" style="color:rgba(255,255,255,0.5);font-size:0.78rem;display:none;"></span>
+    <button class="schedule-btn-toggle active" id="btn-schedule-toggle" onclick="toggleScheduleView()" title="הצג/הסתר לו&quot;ז">📋 לו"ז</button>
+    <button class="schedule-btn-toggle" id="btn-add-schedule" onclick="openScheduleModal()" style="background:rgba(37,99,235,0.25);border-color:rgba(37,99,235,0.5);">＋ הוספת לו"ז</button>
+    <button class="schedule-btn-toggle active" id="btn-toggle-tasks" onclick="toggleTasksView()" title="הצג/הסתר משימות">📋 הסתר משימות</button>
+    <button class="schedule-btn-toggle" id="btn-notes" onclick="openNotesModal()" title="פתקים">📝 פתקים</button>
+  </div>
+</header>
+
+<!-- ======================== MAIN CONTENT ======================== -->
+<!-- Print header (hidden on screen, shown in print) -->
+<div id="print-header">
+  <div class="print-header-logos">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/3/3b/%D7%A1%D7%9E%D7%9C_%D7%93%D7%91%D7%95%D7%A8%D7%99%D7%9D.png" alt="חיל הים">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/IN_Ashdod_Tag.svg/960px-IN_Ashdod_Tag.svg.png" alt="בסיס אשדוד">
+  </div>
+  <div class="print-header-title">
+    <h2 id="print-title-label">תוכנית עבודה שבועית</h2>
+    <p id="print-period-label">פלגת 916 | בסיס אשדוד</p>
+  </div>
+  <div class="print-header-date" id="print-date-label"></div>
+</div>
+
+<main id="main-content">
+  <div id="view-container"></div>
+</main>
+
+<div id="print-footer">הופק מתוכנית עבודה דיגיטלית | מוקד לוגיסטיקה 916 בסיס אשדוד &nbsp;|&nbsp; © כל הזכויות שמורות נאור סעדי</div>
+
+<!-- ======================== TOAST CONTAINER ======================== -->
+<div id="toast-container"></div>
+
+<!-- ======================== NOTES MODAL ======================== -->
+<div id="notes-modal-overlay" onclick="if(event.target===this)closeNotesModal()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:1000;display:none;align-items:center;justify-content:center;">
+  <div class="notes-modal">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px 0;">
+      <span style="font-weight:800;font-size:1rem;color:#78350F;">📝 פתקים</span>
+      <button onclick="closeNotesModal()" style="background:none;border:none;font-size:1.2rem;cursor:pointer;color:#92400E;">✕</button>
+    </div>
+    <div class="notes-tabs">
+      <button class="notes-tab active" id="notes-tab-personal" onclick="switchNotesTab('personal')">אישי</button>
+      <button class="notes-tab" id="notes-tab-work" onclick="switchNotesTab('work')">עבודה</button>
+    </div>
+    <div class="notes-filter-bar">
+      <button class="notes-filter-btn active" id="nf-all" onclick="setNotesFilter('all')">הכל</button>
+      <button class="notes-filter-btn" id="nf-active" onclick="setNotesFilter('active')">פעיל</button>
+      <button class="notes-filter-btn" id="nf-done" onclick="setNotesFilter('done')">בוצע</button>
+    </div>
+    <div class="notes-body" id="notes-list"></div>
+    <div class="notes-add-row">
+      <button class="notes-add-btn" onclick="addNote()">＋</button>
+      <input class="notes-add-input" id="notes-input" placeholder="הוסף פריט..." onkeydown="if(event.key==='Enter')addNote()">
+    </div>
+  </div>
+</div>
+
+<!-- ======================== SCHEDULE MODAL ======================== -->
+<div id="schedule-modal-overlay" onclick="if(event.target===this)closeScheduleModal()">
+  <div id="schedule-modal">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <h2 style="font-size:1.2rem;color:#0A2647;font-weight:800;">📋 הוספת לו"ז</h2>
+      <button onclick="closeScheduleModal()" style="background:none;border:none;font-size:1.4rem;cursor:pointer;color:#94A3B8;">✕</button>
+    </div>
+
+    <!-- טאבים -->
+    <div style="display:flex;gap:0;margin-bottom:18px;border-radius:10px;overflow:hidden;border:1.5px solid #E2E8F0;">
+      <button id="sched-tab-paste" onclick="switchSchedTab('paste')" style="flex:1;padding:10px;font-weight:700;font-size:0.88rem;border:none;cursor:pointer;background:#1D4ED8;color:white;">הדבקת הודעה</button>
+      <button id="sched-tab-manual" onclick="switchSchedTab('manual')" style="flex:1;padding:10px;font-weight:700;font-size:0.88rem;border:none;cursor:pointer;background:#F8FAFC;color:#64748B;">הוספה ידנית</button>
+    </div>
+
+    <!-- הדבקת הודעה -->
+    <div id="sched-pane-paste">
+      <p style="font-size:0.82rem;color:#64748B;line-height:1.5;margin-bottom:10px;">הדבק את הודעת הלו"ז מהוואטסאפ. המערכת תסנן אוטומטית רק את מה שרלוונטי אליך.</p>
+      <textarea id="schedule-text-input" placeholder="הדבק כאן את הלוז מהוואטסאפ...&#10;&#10;לדוגמה:&#10;לוז מפלג ליום חמישי 28/05&#10;0600-0900 רצים לזכרם (כולם)&#10;1000-1100 ישיבת סגל (כל הסגל)"></textarea>
+      <div id="schedule-preview" style="display:none;margin-bottom:14px;">
+        <div style="font-size:0.82rem;font-weight:700;color:#1D4ED8;margin-bottom:8px;">תצוגה מקדימה — פריטים רלוונטיים:</div>
+        <div id="schedule-preview-list"></div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button onclick="previewSchedule()" style="background:#EFF6FF;color:#1D4ED8;border:1.5px solid #93C5FD;border-radius:10px;padding:10px 20px;font-weight:700;cursor:pointer;font-size:0.9rem;">🔍 תצוגה מקדימה</button>
+        <button onclick="saveScheduleFromText()" style="background:#1D4ED8;color:white;border:none;border-radius:10px;padding:10px 20px;font-weight:700;cursor:pointer;font-size:0.9rem;">✓ שמור לוז</button>
+      </div>
+    </div>
+
+    <!-- הוספה ידנית -->
+    <div id="sched-pane-manual" style="display:none;">
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <label style="font-size:0.82rem;font-weight:700;color:#0A2647;display:block;margin-bottom:4px;">תאריך</label>
+          <input type="date" id="sched-manual-date" style="width:100%;border:1.5px solid #E2E8F0;border-radius:8px;padding:8px 12px;font-size:0.9rem;outline:none;">
+        </div>
+        <div style="display:flex;gap:10px;">
+          <div style="flex:1;">
+            <label style="font-size:0.82rem;font-weight:700;color:#0A2647;display:block;margin-bottom:4px;">שעת התחלה</label>
+            <input type="time" id="sched-manual-start" style="width:100%;border:1.5px solid #E2E8F0;border-radius:8px;padding:8px 12px;font-size:0.9rem;outline:none;">
+          </div>
+          <div style="flex:1;">
+            <label style="font-size:0.82rem;font-weight:700;color:#0A2647;display:block;margin-bottom:4px;">שעת סיום</label>
+            <input type="time" id="sched-manual-end" style="width:100%;border:1.5px solid #E2E8F0;border-radius:8px;padding:8px 12px;font-size:0.9rem;outline:none;">
+          </div>
+        </div>
+        <div>
+          <label style="font-size:0.82rem;font-weight:700;color:#0A2647;display:block;margin-bottom:4px;">כותרת</label>
+          <input type="text" id="sched-manual-title" placeholder="תיאור הפעילות..." style="width:100%;border:1.5px solid #E2E8F0;border-radius:8px;padding:8px 12px;font-size:0.9rem;outline:none;direction:rtl;">
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:18px;">
+        <button onclick="saveScheduleManual()" style="background:#1D4ED8;color:white;border:none;border-radius:10px;padding:10px 24px;font-weight:700;cursor:pointer;font-size:0.9rem;">✓ הוסף</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ======================== TASK MODAL ======================== -->
+<div class="modal-overlay" id="task-modal-overlay">
+  <div class="modal" id="task-modal">
+    <div class="modal-header">
+      <h2 id="task-modal-title">הוסף משימה</h2>
+      <button class="modal-close" id="task-modal-close">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-task-id">
+      <div class="form-group">
+        <label class="form-label">כותרת המשימה *</label>
+        <input type="text" class="form-input" id="task-title-input" placeholder="הכנס כותרת...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">תיאור (אופציונלי)</label>
+        <textarea class="form-textarea" id="task-desc-input" placeholder="פירוט נוסף..."></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">תאריך</label>
+          <input type="date" class="form-input" id="task-date-input">
+        </div>
+        <div class="form-group">
+          <label class="form-label">עדיפות</label>
+          <select class="form-select" id="task-priority-input">
+            <option value="normal">רגילה</option>
+            <option value="high">גבוהה 🔴</option>
+            <option value="low">נמוכה</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">סיווג משימה</label>
+        <select class="form-select" id="task-classification-input">
+          <option value="">— ללא סיווג —</option>
+          <option value="דוחות">📄 דוחות</option>
+          <option value="ספירות">🌿 ספירות</option>
+          <option value="אימונים/תרגילים">⚔️ אימונים/תרגילים</option>
+          <option value="הכשרות">🎓 הכשרות</option>
+          <option value="ביקורות">🔍 ביקורות</option>
+          <option value="מחלקה">🏢 מחלקה</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">צבע</label>
+        <div class="color-picker-row" id="task-color-picker"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-danger" id="task-delete-btn" style="display:none; margin-left:auto;">🗑️ מחק</button>
+      <button class="btn-secondary" id="task-cancel-btn">ביטול</button>
+      <button class="btn-primary" id="task-save-btn">💾 שמור</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== FIXED TASKS MODAL ======================== -->
+<div class="modal-overlay" id="fixed-modal-overlay">
+  <div class="modal" style="max-width:600px">
+    <div class="modal-header">
+      <h2>📌 משימות קבועות</h2>
+      <button class="modal-close" id="fixed-modal-close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="tab-bar">
+        <button class="tab-btn active" data-tab="list">רשימה</button>
+        <button class="tab-btn" data-tab="add">הוסף חדשה</button>
+      </div>
+      <div class="tab-panel active" id="tab-list">
+        <div id="fixed-tasks-list"></div>
+      </div>
+      <div class="tab-panel" id="tab-add">
+        <div class="form-group">
+          <label class="form-label">כותרת *</label>
+          <input type="text" class="form-input" id="ft-title">
+        </div>
+        <div class="form-group">
+          <label class="form-label">תיאור</label>
+          <textarea class="form-textarea" id="ft-desc" placeholder="פירוט..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">סוג חזרה</label>
+          <select class="form-select" id="ft-recurrence">
+            <option value="weekly">שבועי — כל שבוע ביום מסוים</option>
+            <option value="daily">יומי — כל יום</option>
+            <option value="biweekly">דו-שבועי — כל שבועיים</option>
+            <option value="monthly_date">חודשי — כל חודש בתאריך קבוע</option>
+            <option value="yearly">שנתי — כל שנה בתאריך קבוע</option>
+            <option value="specific_dates">תאריכים ספציפיים — בחר תאריכים ידנית</option>
+          </select>
+        </div>
+
+        <!-- ימים בשבוע (שבועי / דו-שבועי) -->
+        <div class="form-group" id="ft-dow-group">
+          <label class="form-label">ימים בשבוע <span id="ft-dow-hint" style="font-size:0.75rem;color:#94A3B8;font-weight:400;">(ניתן לבחור מספר ימים)</span></label>
+          <div class="dow-picker" id="ft-dow-picker">
+            <button type="button" class="dow-btn" data-day="0">א׳</button>
+            <button type="button" class="dow-btn" data-day="1">ב׳</button>
+            <button type="button" class="dow-btn" data-day="2">ג׳</button>
+            <button type="button" class="dow-btn" data-day="3">ד׳</button>
+            <button type="button" class="dow-btn" data-day="4">ה׳</button>
+          </div>
+        </div>
+
+        <!-- תאריך בחודש (חודשי) -->
+        <div class="form-group" id="ft-monthday-group" style="display:none">
+          <label class="form-label">תאריך בחודש (1–31)</label>
+          <input type="number" class="form-input" id="ft-monthday" min="1" max="31" value="1" placeholder="נגיד: 1 = כל ראשון לחודש">
+        </div>
+
+        <!-- שנתי: חודש + יום -->
+        <div class="form-group" id="ft-yearly-group" style="display:none">
+          <label class="form-label">תאריך שנתי</label>
+          <div style="display:flex;gap:10px;">
+            <select class="form-select" id="ft-yearly-month">
+              <option value="0">ינואר</option><option value="1">פברואר</option>
+              <option value="2">מרץ</option><option value="3">אפריל</option>
+              <option value="4">מאי</option><option value="5">יוני</option>
+              <option value="6">יולי</option><option value="7">אוגוסט</option>
+              <option value="8">ספטמבר</option><option value="9">אוקטובר</option>
+              <option value="10">נובמבר</option><option value="11">דצמבר</option>
+            </select>
+            <input type="number" class="form-input" id="ft-yearly-day" min="1" max="31" value="1" placeholder="יום">
+          </div>
+        </div>
+
+        <!-- תאריכים ספציפיים -->
+        <div class="form-group" id="ft-specific-group" style="display:none">
+          <label class="form-label">בחר תאריכים</label>
+          <div style="display:flex;gap:8px;margin-bottom:8px;">
+            <input type="date" class="form-input" id="ft-specific-date-input">
+            <button class="btn-secondary" id="ft-add-specific-date" type="button">הוסף</button>
+          </div>
+          <div id="ft-specific-dates-list" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">סיווג משימה</label>
+          <select class="form-select" id="ft-classification">
+            <option value="">— ללא סיווג —</option>
+            <option value="דוחות">📄 דוחות</option>
+            <option value="ספירות">🌿 ספירות</option>
+            <option value="אימונים/תרגילים">⚔️ אימונים/תרגילים</option>
+            <option value="הכשרות">🎓 הכשרות</option>
+            <option value="ביקורות">🔍 ביקורות</option>
+            <option value="מחלקה">🏢 מחלקה</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">צבע</label>
+          <div class="color-picker-row" id="ft-color-picker"></div>
+        </div>
+        <button class="btn-primary" id="ft-save-btn" style="width:100%; margin-top:8px;">💾 שמור משימה קבועה</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== SYNC MODAL ======================== -->
+<div class="modal-overlay" id="sync-modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>🔄 סנכרון בין מכשירים</h2>
+      <button class="modal-close" id="sync-modal-close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="sync-section">
+        <h3>קוד הסנכרון שלך</h3>
+        <p style="font-size:0.78rem;color:var(--gray-600);margin-bottom:6px;">שתף קוד זה עם מכשיר אחר כדי לסנכרן את תוכנית העבודה</p>
+        <div class="sync-code-display" id="sync-code-display">טוען...</div>
+        <button class="btn-secondary" id="copy-sync-code" style="width:100%;margin-top:6px;">📋 העתק קוד</button>
+      </div>
+
+      <div class="sync-section">
+        <h3>כניסה עם קוד קיים</h3>
+        <p style="font-size:0.78rem;color:var(--gray-600);margin-bottom:8px;">הכנס קוד מכשיר אחר לסנכרון</p>
+        <div style="display:flex;gap:8px;">
+          <input type="text" class="form-input" id="sync-code-input" placeholder="הכנס קוד סנכרון...">
+          <button class="btn-primary" id="btn-connect-sync">חבר</button>
+        </div>
+      </div>
+
+      <div class="sync-section">
+        <h3>סטטוס חיבור Firebase</h3>
+        <div id="sync-status-area">
+          <span class="status-badge warn">⚠️ Firebase לא מוגדר</span>
+        </div>
+        <details style="margin-top:10px;">
+          <summary style="font-size:0.78rem;cursor:pointer;color:var(--navy-mid);font-weight:600;">הגדרת Firebase (לסנכרון בזמן אמת)</summary>
+          <div style="margin-top:10px;">
+            <p style="font-size:0.72rem;color:var(--gray-600);margin-bottom:8px;">הדבק את קוד ה-Firebase Config שלך:</p>
+            <textarea class="form-textarea" id="firebase-config-input" placeholder='{"apiKey":"...","projectId":"...","authDomain":"..."}'></textarea>
+            <button class="btn-primary" id="btn-save-firebase" style="margin-top:8px;">שמור הגדרות Firebase</button>
+          </div>
+        </details>
+      </div>
+
+      <div class="section-divider">ייצוא / ייבוא</div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn-secondary" id="btn-export-json" style="flex:1;">📤 ייצא JSON</button>
+        <label class="btn-secondary" style="flex:1;text-align:center;cursor:pointer;">
+          📥 ייבא JSON
+          <input type="file" accept=".json" id="import-json-input" style="display:none">
+        </label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== JAVASCRIPT ======================== -->
+<script>
+// ============================================================
+// CONSTANTS
+// ============================================================
+const HEB_MONTHS = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+const HEB_DAYS_FULL = ['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const HEB_DAYS_SHORT = ['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
+const WORK_DAYS = [0,1,2,3,4]; // Sun-Thu
+const TASK_COLORS = [
+  '#3B82F6','#10B981','#F59E0B','#EF4444','#8B5CF6','#EC4899','#0EA5E9','#14B8A6','#C9A84C','#6366F1'
+];
+const DEFAULT_COLOR = '#3B82F6';
+// מקבל רק צבע בתבנית #RRGGBB (או קצר), כדי שמשימה משותפת לא תוכל להכניס קוד לדף
+function safeId(v) {
+  return String(v || '').replace(/[^\w-]/g, '');
+}
+function safeColor(c, fallback) {
+  return /^#[0-9a-fA-F]{3,8}$/.test(String(c || '')) ? c : (fallback || DEFAULT_COLOR);
+}
+const CLASSIFICATIONS = ['דוחות', 'ספירות', 'אימונים/תרגילים', 'הכשרות', 'ביקורות', 'מחלקה'];
+const CLASSIFICATION_COLORS = {
+  'דוחות': '#EF4444',
+  'ספירות': '#10B981',
+  'אימונים/תרגילים': '#F59E0B',
+  'הכשרות': '#3B82F6',
+  'ביקורות': '#8B5CF6',
+  'מחלקה': '#EC4899',
+};
+
+// ============================================================
+// STATE
+// ============================================================
+let state = {
+  view: 'year',
+  year: new Date().getFullYear(),
+  month: new Date().getMonth(),
+  weekStart: getWeekStart(new Date()),
+  tasks: [],
+  fixedTasks: [],
+  holidays: {},
+  draggedTaskId: null,
+  editingTaskId: null,
+  selectedColor: DEFAULT_COLOR,
+  ftSelectedColor: DEFAULT_COLOR,
+  editingFixedTaskId: null,
+  selectedDay: new Date(),
+  ftSelectedDays: new Set([0]),
+  firebase: null,
+  syncCode: null,
+  connected: false,
+  currentUser: null,
+  currentUnit: null,
+  editingEventId: null,
+  firestoreUnsubscribe: null,
+  events: [],
+  searchQuery: '',
+  filterStatus: 'all',
+  scheduleItems: [],
+  showSchedule: true,
+  showTasks: true,
+  notes: { personal: [], work: [] },
+  notesTab: 'personal',
+  notesFilter: 'all',
+  showSearch: false,
+  forceDesktopLayout: false,
+};
+
+// ============================================================
+// STORAGE
+// ============================================================
+function saveLocal() {
+  try {
+    localStorage.setItem('wp_tasks', JSON.stringify(state.tasks));
+    localStorage.setItem('wp_fixed', JSON.stringify(state.fixedTasks));
+    localStorage.setItem('wp_completed', JSON.stringify(state.completedInstances||[]));
+    localStorage.setItem('wp_notdone', JSON.stringify(state.notDoneInstances||[]));
+    localStorage.setItem('wp_events', JSON.stringify(state.events||[]));
+    localStorage.setItem('wp_sync_code', state.syncCode || '');
+  } catch(e) { console.warn('saveLocal failed:', e); }
+}
+
+function loadLocal() {
+  try {
+    state.tasks = JSON.parse(localStorage.getItem('wp_tasks') || '[]');
+    state.fixedTasks = JSON.parse(localStorage.getItem('wp_fixed') || '[]');
+    state.completedInstances = JSON.parse(localStorage.getItem('wp_completed') || '[]');
+    state.notDoneInstances = JSON.parse(localStorage.getItem('wp_notdone') || '[]');
+    state.events = JSON.parse(localStorage.getItem('wp_events') || '[]');
+    // syncCode set by auth handler, not hardcoded here
+  } catch(e) {
+    state.tasks = [];
+    state.fixedTasks = [];
+    state.completedInstances = [];
+    state.notDoneInstances = [];
+    state.events = [];
+  }
+}
+
+// ============================================================
+// UTILITIES
+// ============================================================
+function uuid() {
+  // מזהה אקראי שאי אפשר לנחש (חשוב לקישורי שיתוף)
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = crypto.getRandomValues(new Uint8Array(1))[0] & 15;
+    return (c==='x'?r:(r&0x3|0x8)).toString(16);
+  });
+}
+
+function generateSyncCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for(let i=0;i<8;i++) code += chars[Math.floor(Math.random()*chars.length)];
+  return code.substring(0,4)+'-'+code.substring(4);
+}
+
+function formatDate(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,'0');
+  const day = String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+
+function parseDate(str) {
+  const [y,m,d] = str.split('-').map(Number);
+  return new Date(y, m-1, d);
+}
+
+function getWeekStart(d) {
+  const date = new Date(d);
+  const dow = date.getDay(); // 0=Sun
+  date.setDate(date.getDate() - dow);
+  return date;
+}
+
+function getWeekDays(weekStart) {
+  return [0,1,2,3,4].map(i => {
+    const d = new Date(weekStart);
+    d.setDate(d.getDate() + i);
+    return d;
+  });
+}
+
+function isToday(d) {
+  const t = new Date();
+  return d.getFullYear()===t.getFullYear() && d.getMonth()===t.getMonth() && d.getDate()===t.getDate();
+}
+
+function isSameMonth(d, year, month) {
+  return d.getFullYear()===year && d.getMonth()===month;
+}
+
+function getDaysInMonth(year, month) {
+  return new Date(year, month+1, 0).getDate();
+}
+
+function getFirstDayOfMonth(year, month) {
+  return new Date(year, month, 1).getDay();
+}
+
+// ============================================================
+// HOLIDAYS (Hebcal + Christian + Muslim)
+// ============================================================
+
+// Major Christian holidays (fixed dates)
+function getChristianHolidays(year) {
+  return {
+    [`${year}-12-24`]: ['✝️ ערב חג המולד'],
+    [`${year}-12-25`]: ['✝️ חג המולד'],
+    [`${year}-01-06`]: ['✝️ יום שלושת המלכים (אפיפניה)'],
+    [`${year}-11-01`]: ['✝️ יום כל הקדושים'],
+  };
+}
+
+// Approximate Muslim holidays — fetched from Nager.Date (Israel public holidays includes Muslim)
+async function fetchMuslimHolidays(year) {
+  const cacheKey = `holidays_muslim_${year}`;
+  const cached = localStorage.getItem(cacheKey);
+  if(cached) { try { return JSON.parse(cached); } catch(e) {} }
+  try {
+    const res = await fetch(`https://date.nager.at/api/v3/PublicHolidays/${year}/IL`);
+    const data = await res.json();
+    const holidays = {};
+    const muslimKeywords = ['Eid','Ramadan','Mawlid','Islamic','Nabi','Fitr','Adha','Muharram'];
+    data.forEach(h => {
+      if(!h.date) return;
+      const isMuslim = muslimKeywords.some(k => h.localName?.includes(k) || h.name?.includes(k));
+      if(isMuslim || h.types?.includes('Muslim')) {
+        if(!holidays[h.date]) holidays[h.date] = [];
+        holidays[h.date].push(`☪️ ${h.localName || h.name}`);
+      }
+    });
+    // Add well-known Muslim holidays manually as fallback
+    localStorage.setItem(cacheKey, JSON.stringify(holidays));
+    return holidays;
+  } catch(e) { return {}; }
+}
+
+async function fetchHolidays(year) {
+  const cacheKey = `holidays_he_${year}`;
+  const cached = localStorage.getItem(cacheKey);
+  if(cached) { try { state.holidays = JSON.parse(cached); return; } catch(e) {} }
+  showLoading(true);
+  try {
+    const url = `https://www.hebcal.com/hebcal?v=1&cfg=json&maj=on&min=on&mod=on&nx=on&year=${year}&month=x&ss=on&mf=on&c=off&geo=geoname&geonameid=293397&M=on&s=on&lg=he`;
+    const res = await fetch(url);
+    const data = await res.json();
+    const holidays = {};
+    (data.items||[]).forEach(item => {
+      if(!item.date) return;
+      const dateKey = item.date.substring(0,10);
+      if(!holidays[dateKey]) holidays[dateKey] = [];
+      holidays[dateKey].push(item.title);
+    });
+    // Merge Christian holidays
+    const christian = getChristianHolidays(year);
+    Object.entries(christian).forEach(([dk, names]) => {
+      if(!holidays[dk]) holidays[dk] = [];
+      holidays[dk].push(...names);
+    });
+    // Merge Muslim holidays
+    const muslim = await fetchMuslimHolidays(year);
+    Object.entries(muslim).forEach(([dk, names]) => {
+      if(!holidays[dk]) holidays[dk] = [];
+      holidays[dk].push(...names);
+    });
+    state.holidays = holidays;
+    localStorage.setItem(`holidays_he_${year}`, JSON.stringify(holidays));
+  } catch(e) {
+    console.warn('Hebcal API failed:', e);
+    state.holidays = {};
+  }
+  showLoading(false);
+}
+
+// ============================================================
+// TASKS HELPERS
+// ============================================================
+function nextWorkday(date) {
+  const d = new Date(date);
+  while(true) {
+    const dow = d.getDay();
+    const dk = formatDate(d);
+    const isWeekend = dow === 5 || dow === 6;
+    // Christian/Muslim holidays and Rosh Chodesh are not days off in Israel
+    const isHoliday = (state.holidays[dk] || []).some(n => !/^(✝️|☪️)/.test(n) && !/ראש חודש|ר["״']ח/.test(n));
+    if(!isWeekend && !isHoliday) return d;
+    d.setDate(d.getDate() + 1);
+  }
+}
+
+function getAdjustedDate(year, month, day) {
+  return nextWorkday(new Date(year, month, day));
+}
+
+function getTasksForDate(d) {
+  const dateKey = formatDate(d);
+  const dayOfWeek = d.getDay();
+  const specific = state.tasks.filter(t => t.date === dateKey);
+  const fixed = state.fixedTasks.filter(ft => {
+    if(ft.recurrence === 'daily') return true;
+    if(ft.recurrence === 'weekly') {
+      const days = ft.daysOfWeek || (ft.dayOfWeek !== undefined ? [ft.dayOfWeek] : []);
+      return days.map(Number).includes(dayOfWeek);
+    }
+    if(ft.recurrence === 'biweekly') {
+      const days = ft.daysOfWeek || (ft.dayOfWeek !== undefined ? [ft.dayOfWeek] : []);
+      if(!days.map(Number).includes(dayOfWeek)) return false;
+      const weekNum = Math.floor((d - new Date(d.getFullYear(),0,1)) / (7*24*3600*1000));
+      return weekNum % 2 === 0;
+    }
+    if(ft.recurrence === 'monthly_date') { const adj = getAdjustedDate(d.getFullYear(), d.getMonth(), parseInt(ft.monthDay)); return formatDate(adj) === dateKey; }
+    if(ft.recurrence === 'yearly') { const adj = getAdjustedDate(d.getFullYear(), parseInt(ft.yearlyMonth), parseInt(ft.yearlyDay)); return formatDate(adj) === dateKey; }
+    if(ft.recurrence === 'specific_dates') return (ft.specificDates||[]).includes(dateKey);
+    return false;
+  }).map(ft => ({...ft, id: `ft_${ft.id}_${dateKey}`, isFixed: true, origId: ft.id}));
+
+  let all = [...specific, ...fixed];
+
+  // Sort by classification order
+  all.sort((a, b) => {
+    const ai = a.classification ? CLASSIFICATIONS.indexOf(a.classification) : CLASSIFICATIONS.length;
+    const bi = b.classification ? CLASSIFICATIONS.indexOf(b.classification) : CLASSIFICATIONS.length;
+    return ai - bi;
+  });
+
+  // Apply search filter
+  if(state.searchQuery) {
+    const q = state.searchQuery.toLowerCase();
+    all = all.filter(t => t.title?.toLowerCase().includes(q) || t.description?.toLowerCase().includes(q));
+  }
+
+  // Apply status filter
+  if(state.filterStatus === 'done') {
+    all = all.filter(t => isTaskDone(t, dateKey));
+  } else if(state.filterStatus === 'pending') {
+    all = all.filter(t => !isTaskDone(t, dateKey));
+  }
+
+  return all;
+}
+
+function setFilter(f) {
+  state.filterStatus = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === f));
+  render();
+}
+
+function getTasksForMonth(year, month) {
+  const tasks = [];
+  const days = getDaysInMonth(year, month);
+  for(let d=1; d<=days; d++) {
+    const date = new Date(year, month, d);
+    const t = getTasksForDate(date);
+    tasks.push(...t);
+  }
+  return tasks;
+}
+
+function addTask(taskData) {
+  const task = { id: uuid(), createdAt: new Date().toISOString(), ...taskData };
+  state.tasks.push(task);
+  saveLocal();
+  syncToFirebase();
+  return task;
+}
+
+function updateTask(id, updates) {
+  state.tasks = state.tasks.map(t => t.id===id ? {...t, ...updates} : t);
+  saveLocal();
+  syncToFirebase();
+}
+
+function deleteTask(id) {
+  state.tasks = state.tasks.filter(t => t.id!==id);
+  saveLocal();
+  syncToFirebase();
+  showToast('המשימה נמחקה', 'success');
+}
+
+function addFixedTask(data) {
+  const ft = { id: uuid(), ...data };
+  state.fixedTasks.push(ft);
+  saveLocal();
+  syncToFirebase();
+  return ft;
+}
+
+function deleteFixedTask(id) {
+  state.fixedTasks = state.fixedTasks.filter(ft => ft.id!==id);
+  saveLocal();
+  syncToFirebase();
+  showToast('המשימה הקבועה נמחקה', 'success');
+}
+
+function moveTaskToDate(taskId, newDate) {
+  if(taskId.startsWith('ft_')) {
+    // Fixed task dragged: create a date-specific copy, do not remove fixed
+    const origId = taskId.split('_')[1];
+    const ft = state.fixedTasks.find(f => f.id===origId);
+    if(ft) {
+      addTask({ title: ft.title, description: ft.description, date: newDate, color: ft.color, priority: 'normal' });
+      showToast('משימה קבועה הועתקה לתאריך', 'success');
+    }
+    return;
+  }
+  updateTask(taskId, { date: newDate });
+  showToast('המשימה הועברה', 'success');
+}
+
+// ============================================================
+// EVENTS
+// ============================================================
+const EVENT_COLORS = ['#3B82F6','#8B5CF6','#EC4899','#EF4444','#10B981','#F59E0B','#0EA5E9','#6366F1'];
+
+function openAddEvent(dateStr) {
+  state.editingEventId = null;
+  document.getElementById('event-date-input').value = dateStr || formatDate(new Date());
+  document.getElementById('event-end-date-input').value = '';
+  document.getElementById('event-title-input').value = '';
+  document.getElementById('event-yearly-cb').checked = false;
+  document.getElementById('event-date-warning').style.display = 'none';
+  document.querySelector('#event-modal-overlay .modal-header h2').textContent = '🗓️ הוסף אירוע';
+  state.eventSelectedColor = EVENT_COLORS[0];
+  buildEventColorPicker();
+  openModal('event-modal-overlay');
+  setTimeout(() => document.getElementById('event-title-input').focus(), 100);
+}
+
+function editEvent(id) {
+  const ev = (state.events||[]).find(e => e.id === id);
+  if(!ev) return;
+  state.editingEventId = id;
+  document.getElementById('event-title-input').value = ev.title || '';
+  document.getElementById('event-date-input').value = ev.startDate || ev.date || '';
+  document.getElementById('event-end-date-input').value = ev.endDate !== (ev.startDate||ev.date) ? (ev.endDate||'') : '';
+  document.getElementById('event-yearly-cb').checked = !!ev.repeatYearly;
+  document.getElementById('event-date-warning').style.display = 'none';
+  document.querySelector('#event-modal-overlay .modal-header h2').textContent = '🗓️ עריכת אירוע';
+  state.eventSelectedColor = ev.color || EVENT_COLORS[0];
+  buildEventColorPicker();
+  openModal('event-modal-overlay');
+  setTimeout(() => document.getElementById('event-title-input').focus(), 100);
+}
+
+function validateEventDates() {
+  const start = document.getElementById('event-date-input').value;
+  const end = document.getElementById('event-end-date-input').value;
+  const warn = document.getElementById('event-date-warning');
+  warn.style.display = (end && end < start) ? '' : 'none';
+}
+
+function buildEventColorPicker() {
+  const container = document.getElementById('event-color-picker');
+  container.innerHTML = '';
+  EVENT_COLORS.forEach(c => {
+    const btn = document.createElement('button');
+    btn.style.cssText = `width:24px;height:24px;border-radius:50%;background:${c};border:${c===state.eventSelectedColor?'3px solid #0A2647':'2px solid transparent'};cursor:pointer;`;
+    btn.onclick = () => {
+      state.eventSelectedColor = c;
+      buildEventColorPicker();
+    };
+    container.appendChild(btn);
+  });
+}
+
+function saveEvent() {
+  const title = document.getElementById('event-title-input').value.trim();
+  const startDate = document.getElementById('event-date-input').value;
+  const endDate = document.getElementById('event-end-date-input').value;
+  const yearly = document.getElementById('event-yearly-cb').checked;
+  if(!title || !startDate) { showToast('נא למלא כותרת ותאריך התחלה', 'error'); return; }
+  if(endDate && endDate < startDate) { showToast('תאריך הסיום חייב להיות אחרי ההתחלה', 'error'); return; }
+  if(!state.events) state.events = [];
+  if(state.editingEventId) {
+    const idx = state.events.findIndex(e => e.id === state.editingEventId);
+    if(idx !== -1) {
+      state.events[idx] = { ...state.events[idx], title, date: startDate, startDate, endDate: endDate || startDate, color: state.eventSelectedColor || EVENT_COLORS[0], repeatYearly: yearly };
+    }
+    state.editingEventId = null;
+    showToast('האירוע עודכן', 'success');
+  } else {
+    state.events.push({ id: uuid(), title, date: startDate, startDate, endDate: endDate || startDate, color: state.eventSelectedColor || EVENT_COLORS[0], repeatYearly: yearly, createdAt: new Date().toISOString() });
+    showToast('האירוע נוסף', 'success');
+  }
+  saveLocal(); syncToFirebase(); render();
+  closeModal('event-modal-overlay');
+}
+
+function eventCoversDay(e, dk) {
+  const start = e.startDate || e.date;
+  const end = e.endDate || start;
+  if(e.repeatYearly) {
+    const startMD = start.slice(5);
+    const endMD = end.slice(5);
+    const dkMD = dk.slice(5);
+    return dkMD >= startMD && dkMD <= endMD;
+  }
+  return dk >= start && dk <= end;
+}
+
+function isEventStart(e, dk) {
+  const start = e.startDate || e.date;
+  if(e.repeatYearly) return dk.slice(5) === start.slice(5);
+  return dk === start;
+}
+
+// ============================================================
+// PRINT
+// ============================================================
+function togglePrintMenu(e) {
+  e.stopPropagation();
+  const menu = document.getElementById('print-menu');
+  const isHidden = menu.style.display === 'none' || menu.style.display === '';
+  if (isHidden) {
+    const btn = document.getElementById('btn-print');
+    const rect = btn.getBoundingClientRect();
+    menu.style.position = 'fixed';
+    menu.style.top = (rect.bottom + 6) + 'px';
+    menu.style.left = Math.max(8, rect.left - 100) + 'px';
+    menu.style.right = 'auto';
+    menu.style.display = 'block';
+  } else {
+    menu.style.display = 'none';
+  }
+}
+
+function printWeekly() {
+  document.getElementById('print-menu').style.display = 'none';
+  if(state.view !== 'week') { state.view = 'week'; render(); }
+  const days = getWeekDays(state.weekStart);
+  const first = days[0], last = days[4];
+  const periodStr = `${first.getDate()} ${HEB_MONTHS[first.getMonth()]} – ${last.getDate()} ${HEB_MONTHS[last.getMonth()]} ${last.getFullYear()}`;
+  document.getElementById('print-title-label').textContent = 'תוכנית עבודה שבועית';
+  document.getElementById('print-period-label').textContent = periodStr;
+  document.getElementById('print-date-label').textContent = `הופק: ${formatDate(new Date())}`;
+  setPrintFooter();
+  document.body.classList.remove('print-monthly');
+  setTimeout(() => window.print(), 200);
+}
+
+function printMonthly() {
+  document.getElementById('print-menu').style.display = 'none';
+  if(state.view !== 'month') { state.view = 'month'; render(); }
+  const monthName = `${HEB_MONTHS[state.month]} ${state.year}`;
+  document.getElementById('print-title-label').textContent = 'תוכנית עבודה חודשית';
+  document.getElementById('print-period-label').textContent = monthName;
+  document.getElementById('print-date-label').textContent = `הופק: ${formatDate(new Date())}`;
+  setPrintFooter();
+  document.body.classList.add('print-monthly');
+  setTimeout(() => { window.print(); document.body.classList.remove('print-monthly'); }, 200);
+}
+
+// ============================================================
+// PDF EXPORT
+// ============================================================
+async function exportPDF(mode) {
+  const menu = document.getElementById('print-menu');
+  if(menu) menu.style.display = 'none';
+
+  const printCss = document.getElementById('print-css');
+  let wrapper = null;
+  const prevForceDesktop = state.forceDesktopLayout;
+
+  try {
+    showLoading(true);
+
+    let fileName;
+    if(mode === 'week') {
+      if(state.view !== 'week') state.view = 'week';
+      state.forceDesktopLayout = true;
+      render();
+      const days = getWeekDays(state.weekStart);
+      const first = days[0], last = days[4];
+      const periodStr = `${first.getDate()} ${HEB_MONTHS[first.getMonth()]} – ${last.getDate()} ${HEB_MONTHS[last.getMonth()]} ${last.getFullYear()}`;
+      document.getElementById('print-title-label').textContent = 'תוכנית עבודה שבועית';
+      document.getElementById('print-period-label').textContent = periodStr;
+      document.getElementById('print-date-label').textContent = `הופק: ${formatDate(new Date())}`;
+      setPrintFooter();
+      document.body.classList.remove('print-monthly');
+      fileName = `workplan_week_${formatDate(first)}.pdf`;
+    } else {
+      if(state.view !== 'month') state.view = 'month';
+      render();
+      const monthName = `${HEB_MONTHS[state.month]} ${state.year}`;
+      document.getElementById('print-title-label').textContent = 'תוכנית עבודה חודשית';
+      document.getElementById('print-period-label').textContent = monthName;
+      document.getElementById('print-date-label').textContent = `הופק: ${formatDate(new Date())}`;
+      setPrintFooter();
+      document.body.classList.add('print-monthly');
+      const mm = String(state.month + 1).padStart(2, '0');
+      fileName = `workplan_month_${state.year}-${mm}.pdf`;
+    }
+
+    if(typeof html2canvas === 'undefined' || typeof window.jspdf === 'undefined') {
+      throw new Error('PDF libraries not loaded');
+    }
+
+    // Build an offscreen capture wrapper from clones — never touches the live DOM
+    wrapper = document.createElement('div');
+    wrapper.style.cssText = 'position:fixed;left:-10000px;top:0;width:1123px;background:#fff;padding:16px;';
+    const printHeaderClone = document.getElementById('print-header').cloneNode(true);
+    const viewContainerClone = document.getElementById('view-container').cloneNode(true);
+    const printFooterClone = document.getElementById('print-footer').cloneNode(true);
+    wrapper.appendChild(printHeaderClone);
+    wrapper.appendChild(viewContainerClone);
+    wrapper.appendChild(printFooterClone);
+    document.body.appendChild(wrapper);
+
+    if(printCss) printCss.media = 'all';
+    await new Promise(r => setTimeout(r, 250));
+
+    const canvas = await html2canvas(wrapper, {
+      scale: 2,
+      backgroundColor: '#ffffff',
+      windowWidth: 1200,
+      useCORS: true,
+      logging: false
+    });
+
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+    const pageW = 297, pageH = 210, margin = 8;
+    const maxW = pageW - margin * 2;
+    const maxH = pageH - margin * 2;
+    let imgW = maxW;
+    let imgH = (canvas.height * imgW) / canvas.width;
+    if(imgH > maxH) {
+      imgH = maxH;
+      imgW = (canvas.width * imgH) / canvas.height;
+    }
+    const x = (pageW - imgW) / 2;
+    const y = margin;
+    pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', x, y, imgW, imgH);
+
+    const blob = pdf.output('blob');
+    try {
+      const file = new File([blob], fileName, { type: 'application/pdf' });
+      // שיתוף רק בטלפון/טאבלט — במחשב מורידים ישר (ווינדוס פותח חלון שיתוף במקום הורדה)
+      const isMobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+        (navigator.maxTouchPoints > 1 && /Macintosh/i.test(navigator.userAgent));
+      if(isMobileDevice && navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: fileName });
+      } else {
+        pdf.save(fileName);
+      }
+    } catch(shareErr) {
+      if(shareErr && shareErr.name === 'AbortError') {
+        // user cancelled the share sheet — do nothing
+      } else {
+        pdf.save(fileName);
+      }
+    }
+  } catch(err) {
+    console.error('exportPDF failed:', err);
+    showToast('שגיאה ביצירת PDF', 'error');
+  } finally {
+    if(printCss) printCss.media = 'print';
+    if(wrapper && wrapper.parentNode) wrapper.parentNode.removeChild(wrapper);
+    state.forceDesktopLayout = prevForceDesktop;
+    document.body.classList.remove('print-monthly');
+    render();
+    showLoading(false);
+  }
+}
+
+function deleteEvent(id) {
+  state.events = (state.events||[]).filter(e => e.id !== id);
+  saveLocal();
+  syncToFirebase();
+  render();
+}
+
+// ============================================================
+// FIREBASE + AUTH
+// ============================================================
+const ADMIN_UID = 'qw9SduEhdTf844ISUtyFcoqNH7j1'; // account id, not an address
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBpck5HccxwsxKH6TaeCbbpZR84f77fG3M",
+  authDomain: "workplan-916.firebaseapp.com",
+  projectId: "workplan-916",
+  storageBucket: "workplan-916.firebasestorage.app",
+  messagingSenderId: "209797627402",
+  appId: "1:209797627402:web:01a9f736ef30a0175ae9f3"
+};
+
+function initFirebase() {
+  try {
+    if(typeof firebase === 'undefined') return;
+    if(!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+    state.firebase = firebase.firestore();
+    firebase.auth().onAuthStateChanged(handleAuthStateChange);
+  } catch(e) { console.warn('Firebase init failed:', e); }
+}
+
+// Native app (Capacitor) uses the native Google Sign-In plugin;
+// the web/PWA keeps using the popup flow.
+function isNativeApp() {
+  return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+}
+
+function signInWithGoogle() {
+  if(typeof firebase === 'undefined') return;
+  const btn = document.getElementById('google-signin-btn');
+  btn.disabled = true;
+  btn.style.opacity = '0.6';
+  const fail = e => {
+    console.warn('Sign-in error:', e);
+    document.getElementById('lock-error').textContent = 'שגיאה בכניסה, נסה שנית';
+    btn.disabled = false;
+    btn.style.opacity = '1';
+  };
+  if(isNativeApp()) {
+    const FirebaseAuthentication = window.Capacitor.Plugins.FirebaseAuthentication;
+    FirebaseAuthentication.signInWithGoogle().then(result => {
+      const idToken = result.credential && result.credential.idToken;
+      if(!idToken) throw new Error('No idToken from native sign-in');
+      const cred = firebase.auth.GoogleAuthProvider.credential(idToken);
+      return firebase.auth().signInWithCredential(cred);
+    }).catch(fail);
+  } else {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    firebase.auth().signInWithPopup(provider).catch(fail);
+  }
+}
+
+function signOutUser() {
+  if(isNativeApp()) {
+    try { window.Capacitor.Plugins.FirebaseAuthentication.signOut(); } catch(e) {}
+  }
+  firebase.auth().signOut();
+}
+
+// Check whether a signed-in user is authorized (admin or in allowedUsers list)
+function checkUserAllowed(user) {
+  if(!user || !user.email) return Promise.resolve(false);
+  if(user.uid === ADMIN_UID) return Promise.resolve(true);
+  if(!state.firebase) return Promise.resolve(false);
+  const email = user.email.toLowerCase();
+  return state.firebase.collection('allowedUsers').doc(email).get()
+    .then(doc => doc.exists)
+    .catch(() => false);
+}
+
+// Show the "no permission" screen for a user not in the list
+function showAccessDenied(user) {
+  state.currentUser = null;
+  state.syncCode = null;
+  document.getElementById('lock-screen').style.display = 'none';
+  document.getElementById('user-info').style.display = 'none';
+  document.getElementById('btn-admin').style.display = 'none';
+  const emailEl = document.getElementById('denied-email');
+  if(emailEl) emailEl.textContent = user && user.email ? user.email : '';
+  const scr = document.getElementById('access-denied-screen');
+  if(scr) scr.style.display = 'flex';
+}
+
+function handleAuthStateChange(user) {
+  if(user) {
+    // ===== Permission gate: admin OR email in allowedUsers =====
+    checkUserAllowed(user).then(allowed => {
+      if(allowed) proceedWithLogin(user);
+      else showAccessDenied(user);
+    }).catch(() => showAccessDenied(user));
+    return;
+  }
+  // Logged out
+  state.currentUser = null;
+  state.syncCode = null;
+  document.getElementById('lock-screen').style.display = 'flex';
+  document.getElementById('user-info').style.display = 'none';
+  document.getElementById('btn-admin').style.display = 'none';
+  const adScr = document.getElementById('access-denied-screen');
+  if(adScr) adScr.style.display = 'none';
+}
+
+function openNewDesign() {
+  sessionStorage.removeItem('wpClassic');
+  const id = new URLSearchParams(location.search).get('import');
+  location.replace('board.html' + (id ? '?import=' + encodeURIComponent(id) : ''));
+}
+
+function proceedWithLogin(user) {
+    state.currentUser = user;
+    // Admin uses original doc to keep existing data; others get their own doc
+    state.syncCode = user.uid === ADMIN_UID ? 'WORKPLAN-916-NAOR' : 'USER_' + user.uid;
+
+    // Hide lock / denied screens
+    document.getElementById('lock-screen').style.display = 'none';
+    const adScr2 = document.getElementById('access-denied-screen');
+    if(adScr2) adScr2.style.display = 'none';
+
+    // Show user info in header
+    const userInfo = document.getElementById('user-info');
+    userInfo.style.display = 'flex';
+    document.getElementById('user-name').textContent = user.displayName || user.email;
+    const avatar = document.getElementById('user-avatar');
+    if(user.photoURL) avatar.src = user.photoURL;
+
+    // Show admin button only for admin
+    if(user.uid === ADMIN_UID) {
+      document.getElementById('btn-admin').style.display = 'flex';
+      document.getElementById('btn-new-design').style.display = 'flex';
+      if(!sessionStorage.getItem('wpClassic')) { openNewDesign(); return; }
+    }
+
+    // Save user profile to Firestore
+    saveUserProfile(user);
+    // יומן: כניסה אחת לכל פתיחה של האפליקציה
+    if(!sessionStorage.getItem('wpLoginLogged')) {
+      sessionStorage.setItem('wpLoginLogged', '1');
+      logAction('כניסה', '');
+    }
+
+    // Load unit preference
+    if(state.firebase) {
+      // טען מ-localStorage מיד (ללא המתנה)
+      const cachedUnit = localStorage.getItem('userUnit');
+      const cachedSubtitle = localStorage.getItem('userCustomSubtitle');
+      const cachedFooter = localStorage.getItem('userFooterText');
+      if(cachedUnit && UNITS[cachedUnit]) {
+        applyUnit(cachedUnit, cachedSubtitle || 'פלגת 916');
+      }
+      applyFooter(cachedFooter != null ? cachedFooter : getDefaultFooter());
+
+      // אז סנכרן מ-Firestore
+      state.firebase.collection('users').doc(user.uid).get().then(doc => {
+        const data = doc.data() || {};
+        if(data.unit) {
+          localStorage.setItem('userUnit', data.unit);
+          localStorage.setItem('userCustomSubtitle', data.customSubtitle || 'פלגת 916');
+          applyUnit(data.unit, data.customSubtitle || 'פלגת 916');
+        } else if(!cachedUnit) {
+          showUnitSelector();
+        }
+        if(data.footerText != null) {
+          localStorage.setItem('userFooterText', data.footerText);
+          applyFooter(data.footerText);
+        }
+      }).catch(() => { if(!cachedUnit) { applyUnit('אשדוד', 'פלגת 916'); showUnitSelector(); } });
+    }
+
+    // Load schedule items for this user
+    loadScheduleFromFirebase();
+    loadNotesFromFirebase();
+
+    // Setup listener for this user's data
+    setupFirebaseListener();
+
+    // Check for shared task import in URL
+    const params = new URLSearchParams(window.location.search);
+    const importId = params.get('import');
+    if(importId) importSharedTask(importId);
+}
+
+function saveUserProfile(user) {
+  if(!state.firebase) return;
+  state.firebase.collection('users').doc(user.uid).set({
+    email: user.email,
+    displayName: user.displayName || '',
+    photoURL: user.photoURL || '',
+    lastLogin: new Date().toISOString()
+  }, { merge: true }).catch(()=>{});
+}
+
+// ============================================================
+// UNIT SYSTEM
+// ============================================================
+const UNITS = {
+  'אשדוד':       { label: 'בסיס אשדוד',    rightLogo: 'icons/אשדוד.png',         leftLogo: 'icons/חיל הים.png' },
+  'קריה':        { label: 'בסיס הקריה',    rightLogo: 'icons/בסיס קריה.png',     leftLogo: 'icons/חיל הים.png' },
+  'בח':          { label: 'בסיס חיפה',     rightLogo: 'icons/חיפה.png',           leftLogo: 'icons/חיל הים.png' },
+  'זירת ים סוף':{ label: 'זירת ים סוף',   rightLogo: 'icons/זירת ם סוף.png',    leftLogo: 'icons/חיל הים.png' },
+  'עתלית':       { label: 'בסיס עתלית',    rightLogo: 'icons/עתלית.png',          leftLogo: 'icons/חיל הים.png' },
+  'מספנה':       { label: 'מספנה',         rightLogo: 'icons/מספנה.png',          leftLogo: 'icons/חיל הים.png' },
+  'בהד':         { label: 'בה"ד חיל הים',  rightLogo: 'icons/בהד חיל הים.png',   leftLogo: 'icons/חיל הים.png' },
+};
+
+function showUnitSelector() {
+  const modal = document.getElementById('unit-modal');
+  modal.style.display = 'flex';
+}
+
+function selectUnit(unitKey) {
+  document.querySelectorAll('.unit-card').forEach(c => c.classList.remove('selected'));
+  const card = document.querySelector(`.unit-card[data-unit="${unitKey}"]`);
+  if(card) card.classList.add('selected');
+
+  const unit = UNITS[unitKey];
+  if(!unit) return;
+
+  document.getElementById('unit-modal').style.display = 'none';
+
+  const customText = 'פלגת 916';
+  applyUnit(unitKey, customText);
+
+  // שמירה ב-localStorage וב-Firestore
+  localStorage.setItem('userUnit', unitKey);
+  localStorage.setItem('userCustomSubtitle', customText);
+  if(state.firebase && state.currentUser) {
+    state.firebase.collection('users').doc(state.currentUser.uid).set({
+      unit: unitKey,
+      customSubtitle: customText
+    }, { merge: true }).catch(()=>{});
+  }
+}
+
+function applyUnit(unitKey, customText) {
+  const unit = UNITS[unitKey];
+  if(!unit) return;
+
+  const logoLeft  = document.getElementById('logo-left');
+  const logoRight = document.getElementById('logo-right');
+  const unitSpan  = document.getElementById('subtitle-unit');
+  const customSpan = document.getElementById('subtitle-custom');
+
+  if(logoRight) logoRight.src = unit.rightLogo;
+
+  // לוגו שמאל: 916 רק לאדמין, לכולם חיל הים
+  if(logoLeft) {
+    const isAdmin = state.currentUser?.uid === ADMIN_UID;
+    logoLeft.src = isAdmin
+      ? 'https://upload.wikimedia.org/wikipedia/commons/3/3b/%D7%A1%D7%9E%D7%9C_%D7%93%D7%91%D7%95%D7%A8%D7%99%D7%9D.png'
+      : unit.leftLogo;
+  }
+
+  if(unitSpan) unitSpan.textContent = unit.label;
+  if(customSpan && customText) customSpan.textContent = customText;
+  state.currentUnit = unitKey;
+}
+
+// Per-user print footer text (admin defaults to the original line)
+function getDefaultFooter() {
+  return state.currentUser?.uid === ADMIN_UID ? 'מוקד לוגיסטיקה 916 בסיס אשדוד' : '';
+}
+function applyFooter(text) {
+  state.footerText = (text != null) ? text : getDefaultFooter();
+  setPrintFooter();
+}
+function setPrintFooter() {
+  const el = document.getElementById('print-footer');
+  if(!el) return;
+  const mid = (state.footerText || '').trim();
+  el.innerHTML = 'הופק מתוכנית עבודה דיגיטלית' + (mid ? ' | ' + escHtml(mid) : '') + ' &nbsp;|&nbsp; © כל הזכויות שמורות נאור סעדי';
+}
+
+// Subtitle edit (only the custom part — e.g. "פלגת 916")
+function startEditSubtitle() {
+  const current = document.getElementById('subtitle-custom')?.textContent || '';
+  document.getElementById('subtitle-input').value = current.trim();
+  const fin = document.getElementById('footer-input');
+  if(fin) fin.value = state.footerText || '';
+  document.getElementById('subtitle-modal').style.display = 'flex';
+  setTimeout(() => document.getElementById('subtitle-input').focus(), 100);
+}
+
+function cancelEditSubtitle() {
+  document.getElementById('subtitle-modal').style.display = 'none';
+}
+
+function saveSubtitle() {
+  const val = document.getElementById('subtitle-input').value.trim();
+  const footerVal = (document.getElementById('footer-input')?.value || '').trim();
+  if(val) {
+    document.getElementById('subtitle-custom').textContent = val;
+    localStorage.setItem('userCustomSubtitle', val);
+  }
+  applyFooter(footerVal);
+  localStorage.setItem('userFooterText', footerVal);
+  document.getElementById('subtitle-modal').style.display = 'none';
+  if(state.firebase && state.currentUser) {
+    const payload = { footerText: footerVal };
+    if(val) payload.customSubtitle = val;
+    state.firebase.collection('users').doc(state.currentUser.uid).set(payload, { merge: true }).catch(()=>{});
+  }
+  showToast('הכיתובים עודכנו', 'success');
+}
+
+function setupFirebaseListener() {
+  if(!state.firebase || !state.syncCode) return;
+  if(state.firestoreUnsubscribe) state.firestoreUnsubscribe();
+  const docRef = state.firebase.collection('workplans').doc(state.syncCode);
+  state.firestoreUnsubscribe = docRef.onSnapshot(doc => {
+    if(doc.exists) {
+      const data = doc.data();
+      if(data.tasks) state.tasks = data.tasks;
+      if(data.fixedTasks) state.fixedTasks = data.fixedTasks;
+      if(data.completedInstances) state.completedInstances = data.completedInstances;
+      if(data.notDoneInstances) state.notDoneInstances = data.notDoneInstances;
+      if(data.events) state.events = data.events;
+      saveLocal();
+      render();
+      updateSyncDot(true);
+    }
+  }, err => { console.warn('Firebase listener error:', err); updateSyncDot(false); });
+  state.connected = true;
+  updateSyncDot(true);
+}
+
+function refreshFromFirebase() {
+  if(!state.firebase || !state.syncCode) return;
+  const docRef = state.firebase.collection('workplans').doc(state.syncCode);
+  docRef.get().then(doc => {
+    if(doc.exists) {
+      const data = doc.data();
+      if(data.tasks) state.tasks = data.tasks;
+      if(data.fixedTasks) state.fixedTasks = data.fixedTasks;
+      if(data.completedInstances) state.completedInstances = data.completedInstances;
+      if(data.notDoneInstances) state.notDoneInstances = data.notDoneInstances;
+      if(data.events) state.events = data.events;
+      saveLocal();
+      render();
+      updateSyncDot(true);
+    }
+  }).catch(e => console.warn('Refresh error:', e));
+}
+
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState === 'visible') refreshFromFirebase();
+});
+
+function syncToFirebase() {
+  if(!state.firebase || !state.syncCode) return;
+  const docRef = state.firebase.collection('workplans').doc(state.syncCode);
+  docRef.set({ tasks: state.tasks, fixedTasks: state.fixedTasks, completedInstances: state.completedInstances || [], notDoneInstances: state.notDoneInstances || [], events: state.events || [], updatedAt: new Date().toISOString() })
+    .catch(e => console.warn('Sync error:', e));
+}
+
+// ============================================================
+// ADMIN PANEL
+// ============================================================
+function openAdminPanel() {
+  if(state.currentUser?.uid !== ADMIN_UID) return;
+  document.getElementById('admin-modal-overlay').style.display = 'flex';
+  loadAllowedUsers();
+  loadAllUsers();
+  loadAuditLog();
+}
+
+// ===== Audit log (רק הוספה, נאכף בכללי Firestore) =====
+function logAction(action, details) {
+  const u = state.currentUser;
+  if(!state.firebase || !u) return;
+  state.firebase.collection('auditLog').add({
+    at: firebase.firestore.FieldValue.serverTimestamp(),
+    uid: u.uid,
+    email: u.email || '',
+    name: String(u.displayName || '').slice(0, 80),
+    action: String(action).slice(0, 80),
+    details: String(details || '').slice(0, 400)
+  }).catch(e => console.warn('audit', e && e.message));
+}
+
+function loadAuditLog() {
+  if(!state.firebase || state.currentUser?.uid !== ADMIN_UID) return;
+  const list = document.getElementById('audit-log-list');
+  list.textContent = 'טוען...';
+  state.firebase.collection('auditLog').orderBy('at', 'desc').limit(200).get().then(snapshot => {
+    list.textContent = '';
+    if(snapshot.empty) { list.textContent = 'עוד אין פעולות ביומן.'; return; }
+    const fmt = new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short', timeStyle: 'short' });
+    snapshot.forEach(doc => {
+      const r = doc.data();
+      const row = document.createElement('div');
+      row.style.cssText = 'border-bottom:1px solid #E2E8F0;padding:8px 0;font-size:0.82rem;';
+      const top = document.createElement('div');
+      top.style.cssText = 'display:flex;gap:8px;align-items:baseline;';
+      const b = document.createElement('b'); b.textContent = r.action || '';
+      const sp = document.createElement('span'); sp.style.flex = '1';
+      const t = document.createElement('bdi'); t.style.cssText = 'color:#94A3B8;font-size:0.75rem;';
+      t.textContent = r.at && r.at.toDate ? fmt.format(r.at.toDate()) : '';
+      top.append(b, sp, t);
+      row.appendChild(top);
+      if(r.details) { const d = document.createElement('div'); d.dir = 'auto'; d.textContent = r.details; row.appendChild(d); }
+      const who = document.createElement('div'); who.style.cssText = 'color:#64748B;font-size:0.75rem;';
+      who.textContent = [r.name, r.email].filter(Boolean).join(' · ');
+      row.appendChild(who);
+      list.appendChild(row);
+    });
+  }).catch(() => { list.textContent = 'טעינת היומן נכשלה'; });
+}
+
+// ===== Allowed users management =====
+function loadAllowedUsers() {
+  if(!state.firebase) return;
+  if(state.currentUser?.uid !== ADMIN_UID) return;
+  const list = document.getElementById('allowed-users-list');
+  list.textContent = 'טוען...';
+  state.firebase.collection('allowedUsers').get().then(snapshot => {
+    list.textContent = '';
+    if(snapshot.empty) {
+      const p = document.createElement('p');
+      p.style.cssText = 'color:#94A3B8;font-size:0.8rem;';
+      p.textContent = 'אין מורשים עדיין — הוסף מייל למעלה';
+      list.appendChild(p);
+      return;
+    }
+    snapshot.forEach(doc => {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;background:white;border:1px solid #E2E8F0;border-radius:8px;padding:8px 12px;';
+      const em = document.createElement('span');
+      em.style.cssText = 'font-size:0.83rem;color:#1E293B;direction:ltr;text-align:left;word-break:break-all;';
+      em.textContent = doc.id;
+      row.appendChild(em);
+      const rm = document.createElement('button');
+      rm.style.cssText = 'background:#FEE2E2;color:#DC2626;border:none;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:0.75rem;font-weight:700;white-space:nowrap;';
+      rm.textContent = '🗑️ הסר';
+      rm.dataset.email = doc.id;
+      rm.addEventListener('click', () => removeAllowedUser(rm.dataset.email));
+      row.appendChild(rm);
+      list.appendChild(row);
+    });
+  }).catch(() => {
+    list.textContent = '';
+    const p = document.createElement('p');
+    p.style.cssText = 'color:#EF4444;font-size:0.8rem;';
+    p.textContent = 'שגיאה בטעינת ההרשאות';
+    list.appendChild(p);
+  });
+}
+
+function addAllowedUser() {
+  if(state.currentUser?.uid !== ADMIN_UID) return;
+  const input = document.getElementById('allowed-email-input');
+  const email = (input.value || '').trim().toLowerCase();
+  if(!email) return;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    showToast('כתובת מייל לא תקינה', 'error');
+    return;
+  }
+  state.firebase.collection('allowedUsers').doc(email).set({
+    email: email,
+    addedBy: state.currentUser.email,
+    addedAt: new Date().toISOString()
+  }).then(() => {
+    input.value = '';
+    logAction('הוספת הרשאה', email);
+    showToast('ההרשאה נוספה', 'success');
+    loadAllowedUsers();
+  }).catch(() => showToast('שגיאה בהוספה', 'error'));
+}
+
+function removeAllowedUser(email) {
+  if(state.currentUser?.uid !== ADMIN_UID) return;
+  if(!confirm(`להסיר את ההרשאה של ${email}? הוא ייחסם בכניסה הבאה.`)) return;
+  state.firebase.collection('allowedUsers').doc(email).delete().then(() => {
+    logAction('הסרת הרשאה', email);
+    showToast('ההרשאה הוסרה', 'success');
+    loadAllowedUsers();
+  }).catch(() => showToast('שגיאה בהסרה', 'error'));
+}
+
+function loadAllUsers() {
+  if(!state.firebase) return;
+  if(state.currentUser?.uid !== ADMIN_UID) return;
+  const list = document.getElementById('admin-users-list');
+  list.textContent = 'טוען...';
+  state.firebase.collection('users').get().then(snapshot => {
+    list.textContent = '';
+    if(snapshot.empty) {
+      const p = document.createElement('p');
+      p.style.color = '#94A3B8';
+      p.textContent = 'אין משתמשים עדיין';
+      list.appendChild(p);
+      return;
+    }
+    snapshot.forEach(doc => {
+      const u = doc.data();
+      const div = document.createElement('div');
+      div.style.cssText = 'display:flex;align-items:center;gap:12px;padding:12px;border-bottom:1px solid #E2E8F0;';
+
+      // Avatar
+      if(u.photoURL) {
+        const img = document.createElement('img');
+        img.src = u.photoURL;
+        img.style.cssText = 'width:36px;height:36px;border-radius:50%;';
+        div.appendChild(img);
+      } else {
+        const av = document.createElement('div');
+        av.style.cssText = 'width:36px;height:36px;border-radius:50%;background:#144272;display:flex;align-items:center;justify-content:center;color:#C9A84C;font-weight:800;';
+        av.textContent = '👤';
+        div.appendChild(av);
+      }
+
+      // Info
+      const info = document.createElement('div');
+      info.style.flex = '1';
+      const name = document.createElement('div');
+      name.style.cssText = 'font-weight:700;color:#1E293B;font-size:0.9rem;';
+      name.textContent = u.displayName || 'ללא שם';
+      const email = document.createElement('div');
+      email.style.cssText = 'font-size:0.78rem;color:#94A3B8;';
+      email.textContent = u.email;
+      const lastLogin = document.createElement('div');
+      lastLogin.style.cssText = 'font-size:0.72rem;color:#CBD5E1;';
+      lastLogin.textContent = 'כניסה אחרונה: ' + (u.lastLogin ? new Date(u.lastLogin).toLocaleDateString('he-IL') : '-');
+      info.appendChild(name);
+      info.appendChild(email);
+      info.appendChild(lastLogin);
+      div.appendChild(info);
+
+      // Delete / Admin badge
+      if(doc.id !== ADMIN_UID) {
+        const btn = document.createElement('button');
+        btn.style.cssText = 'background:#FEE2E2;color:#DC2626;border:none;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:0.8rem;font-weight:700;';
+        btn.textContent = 'מחק';
+        btn.dataset.uid = doc.id;
+        btn.dataset.name = u.displayName || u.email;
+        btn.addEventListener('click', () => deleteUserFromApp(btn.dataset.uid, btn.dataset.name));
+        div.appendChild(btn);
+      } else {
+        const badge = document.createElement('span');
+        badge.style.cssText = 'font-size:0.75rem;color:#C9A84C;font-weight:700;';
+        badge.textContent = 'מנהל';
+        div.appendChild(badge);
+      }
+
+      list.appendChild(div);
+    });
+  }).catch(() => {
+    list.textContent = '';
+    const p = document.createElement('p');
+    p.style.color = '#EF4444';
+    p.textContent = 'שגיאה בטעינה';
+    list.appendChild(p);
+  });
+}
+
+function deleteUserFromApp(uid, name) {
+  if(state.currentUser?.uid !== ADMIN_UID) return;
+  if(!confirm(`למחוק את ${name}? הנתונים שלו יישארו אבל הוא לא יוכל להיכנס מחדש.`)) return;
+  state.firebase.collection('users').doc(uid).delete().then(() => {
+    logAction('מחיקת משתמש', name);
+    showToast('המשתמש נמחק', 'success');
+    loadAllUsers();
+  }).catch(() => showToast('שגיאה במחיקה', 'error'));
+}
+
+// ============================================================
+// TASK SHARING
+// ============================================================
+function shareTask(taskId) {
+  if(!state.firebase) { showToast('נדרש חיבור Firebase', 'error'); return; }
+  const task = state.tasks.find(t => t.id === taskId);
+  if(!task) return;
+  const shareId = uuid();
+  const shareData = { ...task, sharedBy: state.currentUser?.email || '', ownerUid: state.currentUser?.uid || '', sharedAt: new Date().toISOString() };
+  state.firebase.collection('sharedTasks').doc(shareId).set(shareData).then(() => {
+    logAction('שיתוף משימה', task.title || '');
+    const url = `${location.origin}${location.pathname}?import=${shareId}`;
+    const waText = `📋 *משימה מתוכנית עבודה*\n*${task.title}*${task.description ? '\n' + task.description : ''}\n\n🔗 לייבוא המשימה:\n${url}`;
+    const waUrl = `https://wa.me/?text=${encodeURIComponent(waText)}`;
+    window.open(waUrl, '_blank');
+  }).catch(() => showToast('שגיאה ביצירת קישור', 'error'));
+}
+
+function shareFixedTask(ftId) {
+  const ft = state.fixedTasks.find(f => f.id === ftId);
+  if(!ft) return;
+  const recLabel = getRecurrenceLabel(ft);
+  const waText = `📌 *משימה קבועה מתוכנית עבודה*\n*${ft.title}*${ft.description ? '\n' + ft.description : ''}\n🔁 ${recLabel}`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(waText)}`, '_blank');
+}
+
+// משימה ממשתמש אחר: לוקחים רק שדות מוכרים, אחרי בדיקה. כל שדה אחר נזרק
+function pickSharedTask(d) {
+  const str = (v, max) => (typeof v === 'string' ? v : '').slice(0, max);
+  return {
+    title: str(d.title, 300) || 'משימה ללא כותרת',
+    description: str(d.description, 5000),
+    date: /^\d{4}-\d{2}-\d{2}$/.test(d.date) ? d.date : '',
+    priority: ['high', 'normal', 'low'].includes(d.priority) ? d.priority : 'normal',
+    classification: CLASSIFICATIONS.includes(d.classification) ? d.classification : '',
+    color: safeColor(d.color),
+  };
+}
+
+function importSharedTask(shareId) {
+  if(!state.firebase) return;
+  state.firebase.collection('sharedTasks').doc(shareId).get().then(doc => {
+    if(!doc.exists) { showToast('הקישור לא תקין או פג תוקף', 'error'); return; }
+    const task = pickSharedTask(doc.data());
+    if(confirm(`לייבא את המשימה "${task.title}" ללוח שלך?`)) {
+      addTask(task);
+      logAction('ייבוא משימה משותפת', `${task.title || ''} (מאת ${doc.data().sharedBy || 'לא ידוע'})`);
+      showToast('המשימה נוספה ללוח שלך!', 'success');
+      // Clean URL
+      window.history.replaceState({}, '', location.pathname);
+    }
+  }).catch(() => showToast('שגיאה בייבוא המשימה', 'error'));
+}
+
+function updateSyncDot(connected) {
+  const dot = document.getElementById('sync-dot');
+  if(!dot) return;
+  dot.className = 'sync-dot ' + (connected ? 'connected' : '');
+}
+
+// ============================================================
+// SCHEDULE — LO"Z
+// ============================================================
+const SCHEDULE_KEYWORDS = [
+  'נגד לוגיסטיקה 916', 'נגד לוג', 'נגד אפסנאות', 'נ אפסנאות',
+  'נאור סעדי', 'נאור', 'נאור אפסנאות',
+  'נ לוג 916',
+  'לוגיסטיקה',
+  'כל הסגל', 'כל סגל', 'שאר הסגל', 'כולם'
+];
+
+const TITLE_SKIP = [
+  /שינוי מועד/, /שינוי שעות/, /חוזר מנ/, /מוודאת/, /חדש ל/,
+  /אשרו קבלה/, /📍/, /מזומנים/, /^\*.*\*$/
+];
+
+function isScheduleRelevant(line) {
+  return SCHEDULE_KEYWORDS.some(kw => line.includes(kw));
+}
+
+function parseDateFromHeader(line) {
+  const m = line.match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/);
+  if(!m) return null;
+  const day = parseInt(m[1]);
+  const month = parseInt(m[2]) - 1;
+  const year = m[3] ? (m[3].length===2 ? 2000+parseInt(m[3]) : parseInt(m[3])) : new Date().getFullYear();
+  const d = new Date(year, month, day);
+  if(isNaN(d.getTime())) return null;
+  return formatDate(d);
+}
+
+function parseTimeRange(line) {
+  const m = line.match(/(\d{1,2}):?(\d{2})\s*[-–]\s*(\d{1,2}):?(\d{2})/);
+  if(!m) return null;
+  return {
+    start: `${m[1].padStart(2,'0')}:${m[2]}`,
+    end: `${m[3].padStart(2,'0')}:${m[4]}`
+  };
+}
+
+// Split pasted text into individual message blocks
+function splitIntoMessageBlocks(text) {
+  const BLOCK_STARTER = /^(\*.*\*|.*שינוי מועד|.*שינוי שעות|.*חוזר מנ)/;
+  const lines = text.split('\n').map(l => l.trim());
+  const blocks = [];
+  let current = [];
+  for(const line of lines) {
+    if(!line) continue; // שורות ריקות מתעלמים בתוך הודעה
+    if(BLOCK_STARTER.test(line) && current.length > 0) {
+      blocks.push(current.join('\n')); current = [line];
+    } else {
+      current.push(line);
+    }
+  }
+  if(current.length > 0) blocks.push(current.join('\n'));
+  return blocks.filter(b => b.trim());
+}
+
+// Extract meeting title from block lines
+function extractMeetingTitle(lines) {
+  for(const line of lines) {
+    if(TITLE_SKIP.some(p => p.test(line))) continue;
+    if(parseDateFromHeader(line) && !parseTimeRange(line)) continue;
+    if(parseTimeRange(line)) continue;
+    const clean = line.replace(/\*/g, '').trim();
+    if(clean.length < 4) continue;
+    return clean;
+  }
+  return lines[0].replace(/\*/g, '').trim();
+}
+
+// Parse a personal-invite block (date & time on separate lines, names in a list)
+function parsePersonalMessage(lines) {
+  let blockDate = null;
+  for(const line of lines) {
+    const d = parseDateFromHeader(line);
+    if(d && !parseTimeRange(line)) { blockDate = d; break; }
+  }
+  if(!blockDate) return null;
+
+  let blockTime = null;
+  for(const line of lines) {
+    const t = parseTimeRange(line);
+    if(t) { blockTime = t; break; }
+  }
+  if(!blockTime) return null;
+
+  if(!lines.some(isScheduleRelevant)) return null;
+
+  return {
+    id: uuid(),
+    date: blockDate,
+    startTime: blockTime.start,
+    endTime: blockTime.end,
+    title: extractMeetingTitle(lines),
+    done: false,
+    uid: state.currentUser?.uid || 'local',
+    createdAt: new Date().toISOString()
+  };
+}
+
+// Parse WhatsApp schedule format (date header, then time+name on same line)
+function parseScheduleList(lines) {
+  const items = [];
+  let currentDate = null;
+  for(const line of lines) {
+    const dateCandidate = parseDateFromHeader(line);
+    if(dateCandidate && !parseTimeRange(line)) { currentDate = dateCandidate; continue; }
+    const timeRange = parseTimeRange(line);
+    if(!timeRange || !currentDate) continue;
+    if(!isScheduleRelevant(line)) continue;
+    const title = line.replace(/\d{1,2}:?\d{2}\s*[-–]\s*\d{1,2}:?\d{2}\s*/, '').trim();
+    items.push({
+      id: uuid(), date: currentDate,
+      startTime: timeRange.start, endTime: timeRange.end,
+      title, done: false,
+      uid: state.currentUser?.uid || 'local',
+      createdAt: new Date().toISOString()
+    });
+  }
+  return items;
+}
+
+function parseScheduleText(text) {
+  const items = [];
+  const blocks = splitIntoMessageBlocks(text);
+
+  for(const block of blocks) {
+    const lines = block.split('\n').map(l => l.trim()).filter(Boolean);
+    const timeCount = lines.filter(l => parseTimeRange(l)).length;
+
+    if(timeCount === 1) {
+      // Personal message format — one event per block
+      const item = parsePersonalMessage(lines);
+      if(item) items.push(item);
+    } else {
+      // WhatsApp schedule format — multiple events per date
+      items.push(...parseScheduleList(lines));
+    }
+  }
+  return items;
+}
+
+function openScheduleModal() {
+  document.getElementById('schedule-modal-overlay').style.display = 'flex';
+  document.getElementById('schedule-text-input').value = '';
+  document.getElementById('schedule-preview').style.display = 'none';
+  // set today's date as default
+  const today = formatDate(new Date());
+  const dateInput = document.getElementById('sched-manual-date');
+  if(dateInput) dateInput.value = today;
+  // WhatsApp paste parsing is keyword-matched to the admin's names —
+  // other users get manual entry only
+  const isAdmin = state.currentUser?.uid === ADMIN_UID;
+  document.getElementById('sched-tab-paste').style.display = isAdmin ? 'block' : 'none';
+  switchSchedTab(isAdmin ? 'paste' : 'manual');
+}
+
+function switchSchedTab(tab) {
+  document.getElementById('sched-pane-paste').style.display = tab === 'paste' ? 'block' : 'none';
+  document.getElementById('sched-pane-manual').style.display = tab === 'manual' ? 'block' : 'none';
+  document.getElementById('sched-tab-paste').style.background = tab === 'paste' ? '#1D4ED8' : '#F8FAFC';
+  document.getElementById('sched-tab-paste').style.color = tab === 'paste' ? 'white' : '#64748B';
+  document.getElementById('sched-tab-manual').style.background = tab === 'manual' ? '#1D4ED8' : '#F8FAFC';
+  document.getElementById('sched-tab-manual').style.color = tab === 'manual' ? 'white' : '#64748B';
+}
+
+function saveScheduleManual() {
+  const date = document.getElementById('sched-manual-date').value;
+  const start = document.getElementById('sched-manual-start').value;
+  const end = document.getElementById('sched-manual-end').value;
+  const title = document.getElementById('sched-manual-title').value.trim();
+  if(!date || !start || !title) { showToast('נא למלא תאריך, שעה וכותרת', 'error'); return; }
+  const item = {
+    id: uuid(),
+    date,
+    startTime: start,
+    endTime: end || start,
+    title,
+    done: false,
+    uid: state.currentUser?.uid || 'local',
+    createdAt: new Date().toISOString()
+  };
+  state.scheduleItems = [...(state.scheduleItems||[]), item];
+  saveScheduleToFirebase();
+  closeScheduleModal();
+  render();
+  showToast('פריט נוסף ללוז', 'success');
+}
+
+function closeScheduleModal() {
+  document.getElementById('schedule-modal-overlay').style.display = 'none';
+}
+
+function previewSchedule() {
+  const text = document.getElementById('schedule-text-input').value;
+  const items = parseScheduleText(text);
+  const previewDiv = document.getElementById('schedule-preview');
+  const listDiv = document.getElementById('schedule-preview-list');
+  listDiv.textContent = '';
+
+  if(!items.length) {
+    previewDiv.style.display = 'block';
+    const p = document.createElement('p');
+    p.style.color = '#94A3B8';
+    p.style.fontSize = '0.82rem';
+    p.textContent = 'לא נמצאו פריטים רלוונטיים בלוז זה.';
+    listDiv.appendChild(p);
+    return;
+  }
+
+  previewDiv.style.display = 'block';
+  items.forEach(item => {
+    const div = document.createElement('div');
+    div.style.cssText = 'background:#EFF6FF;border:1px solid #93C5FD;border-radius:8px;padding:7px 12px;margin-bottom:5px;font-size:0.82rem;display:flex;gap:8px;align-items:center;';
+    const time = document.createElement('span');
+    time.style.cssText = 'color:#1D4ED8;font-weight:800;white-space:nowrap;';
+    time.textContent = `${item.startTime}-${item.endTime}`;
+    const title = document.createElement('span');
+    title.style.color = '#1E3A5F';
+    title.textContent = item.title;
+    const date = document.createElement('span');
+    date.style.cssText = 'margin-right:auto;color:#94A3B8;font-size:0.75rem;white-space:nowrap;';
+    date.textContent = item.date;
+    div.appendChild(time);
+    div.appendChild(title);
+    div.appendChild(date);
+    listDiv.appendChild(div);
+  });
+}
+
+function saveScheduleFromText() {
+  const text = document.getElementById('schedule-text-input').value;
+  const items = parseScheduleText(text);
+  if(!items.length) {
+    showToast('לא נמצאו פריטים רלוונטיים', 'error');
+    return;
+  }
+  state.scheduleItems = [...(state.scheduleItems||[]), ...items];
+  saveScheduleToFirebase();
+  closeScheduleModal();
+  render();
+  showToast(`${items.length} פריטים נוספו ללוז`, 'success');
+}
+
+function toggleScheduleItemDone(id) {
+  const item = state.scheduleItems.find(s => s.id === id);
+  if(!item) return;
+  item.done = !item.done;
+  saveScheduleToFirebase();
+  render();
+}
+
+function deleteScheduleItem(id) {
+  state.scheduleItems = state.scheduleItems.filter(s => s.id !== id);
+  saveScheduleToFirebase();
+  render();
+}
+
+function toggleScheduleView() {
+  state.showSchedule = !state.showSchedule;
+  const btn = document.getElementById('btn-schedule-toggle');
+  if(btn) btn.classList.toggle('active', state.showSchedule);
+  render();
+}
+
+function toggleTasksView() {
+  state.showTasks = !state.showTasks;
+  const btn = document.getElementById('btn-toggle-tasks');
+  if(btn) {
+    btn.classList.toggle('active', state.showTasks);
+    btn.textContent = state.showTasks ? '📋 הסתר משימות' : '📋 הצג משימות';
+  }
+  render();
+}
+
+function renderScheduleForDay(dk) {
+  if(!state.showSchedule) return '';
+  const uid = state.currentUser?.uid || 'local';
+  const items = (state.scheduleItems||[]).filter(s => s.date === dk && s.uid === uid);
+  if(!items.length) return '';
+
+  const sorted = [...items].sort((a,b) => a.startTime.localeCompare(b.startTime));
+  const html = sorted.map(item => `
+    <div class="schedule-item${item.done?' done-sched':''}">
+      <div class="schedule-dot${item.done?' checked':''}" onclick="toggleScheduleItemDone('${item.id}')" title="סמן בוצע"></div>
+      <span class="schedule-time">${item.startTime}-${item.endTime}</span>
+      <span class="schedule-title">${escHtml(item.title)}</span>
+      <button class="schedule-delete" onclick="deleteScheduleItem('${item.id}')" title="מחק">✕</button>
+    </div>
+  `).join('');
+
+  return `<div class="schedule-section-label">📋 לו"ז</div>${html}`;
+}
+
+function saveScheduleToFirebase() {
+  if(!state.firebase || !state.currentUser) return;
+  const uid = state.currentUser.uid;
+  state.firebase.collection('scheduleItems').doc(uid).set({
+    items: state.scheduleItems.filter(s => s.uid === uid),
+    updatedAt: new Date().toISOString()
+  }).catch(() => {});
+}
+
+function loadScheduleFromFirebase() {
+  if(!state.firebase || !state.currentUser) return;
+  const uid = state.currentUser.uid;
+  state.firebase.collection('scheduleItems').doc(uid).get().then(doc => {
+    if(doc.exists) {
+      const data = doc.data();
+      state.scheduleItems = data.items || [];
+      render();
+    }
+  }).catch(() => {});
+}
+
+// ============================================================
+// NOTES
+// ============================================================
+function openNotesModal() {
+  document.getElementById('notes-modal-overlay').style.display = 'flex';
+  renderNotesList();
+}
+
+function closeNotesModal() {
+  document.getElementById('notes-modal-overlay').style.display = 'none';
+}
+
+function switchNotesTab(tab) {
+  state.notesTab = tab;
+  document.getElementById('notes-tab-personal').classList.toggle('active', tab === 'personal');
+  document.getElementById('notes-tab-work').classList.toggle('active', tab === 'work');
+  document.getElementById('notes-input').value = '';
+  renderNotesList();
+}
+
+function setNotesFilter(f) {
+  state.notesFilter = f;
+  ['all','active','done'].forEach(x => {
+    document.getElementById('nf-' + x).classList.toggle('active', x === f);
+  });
+  renderNotesList();
+}
+
+function addNote() {
+  const input = document.getElementById('notes-input');
+  const text = input.value.trim();
+  if(!text) return;
+  const item = { id: uuid(), text, done: false, createdAt: new Date().toISOString() };
+  state.notes[state.notesTab].push(item);
+  input.value = '';
+  saveNotesToFirebase();
+  renderNotesList();
+}
+
+function toggleNoteDone(id) {
+  const list = state.notes[state.notesTab];
+  const item = list.find(n => n.id === id);
+  if(item) item.done = !item.done;
+  saveNotesToFirebase();
+  renderNotesList();
+}
+
+function deleteNote(id) {
+  state.notes[state.notesTab] = state.notes[state.notesTab].filter(n => n.id !== id);
+  saveNotesToFirebase();
+  renderNotesList();
+}
+
+function renderNotesList() {
+  const container = document.getElementById('notes-list');
+  if(!container) return;
+  let items = state.notes[state.notesTab] || [];
+  if(state.notesFilter === 'active') items = items.filter(n => !n.done);
+  if(state.notesFilter === 'done') items = items.filter(n => n.done);
+  if(!items.length) {
+    container.innerHTML = '<div class="notes-empty">אין פריטים</div>';
+    return;
+  }
+  container.innerHTML = items.map(n => `
+    <div class="note-item${n.done?' done-note':''}">
+      <div class="note-check${n.done?' checked':''}" onclick="toggleNoteDone('${n.id}')">${n.done?'✓':''}</div>
+      <span class="note-text">${escHtml(n.text)}</span>
+      <button class="note-delete" onclick="deleteNote('${n.id}')">✕</button>
+    </div>
+  `).join('');
+}
+
+function saveNotesToFirebase() {
+  if(!state.firebase || !state.currentUser) return;
+  const uid = state.currentUser.uid;
+  state.firebase.collection('notes').doc(uid).set({
+    notes: state.notes,
+    updatedAt: new Date().toISOString()
+  }).catch(() => {});
+}
+
+function loadNotesFromFirebase() {
+  if(!state.firebase || !state.currentUser) return;
+  const uid = state.currentUser.uid;
+  state.firebase.collection('notes').doc(uid).get().then(doc => {
+    if(doc.exists) {
+      const data = doc.data();
+      state.notes = data.notes || { personal: [], work: [] };
+    }
+  }).catch(() => {});
+}
+
+function toggleSearch() {
+  state.showSearch = !state.showSearch;
+  const input = document.getElementById('search-input');
+  const btn = document.getElementById('btn-search-toggle');
+  input.style.display = state.showSearch ? 'inline-block' : 'none';
+  btn.classList.toggle('active', state.showSearch);
+  if(state.showSearch) { input.focus(); }
+  else { state.searchQuery = ''; input.value = ''; render(); }
+}
+
+// ============================================================
+// UI HELPERS
+// ============================================================
+function showLoading(v) {
+  const el = document.getElementById('loading-bar');
+  if(el) el.style.display = v ? 'block' : 'none';
+}
+
+function showToast(msg, type='info') {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  const icons = { success:'✓', error:'✕', info:'ℹ' };
+  const icon = document.createElement('span');
+  icon.textContent = icons[type] || 'ℹ';
+  const text = document.createElement('span');
+  text.textContent = msg;
+  toast.appendChild(icon);
+  toast.appendChild(text);
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+function buildColorPicker(containerId, selectedColor, onChange) {
+  const container = document.getElementById(containerId);
+  if(!container) return;
+  container.innerHTML = TASK_COLORS.map(c => `
+    <div class="color-option ${c===selectedColor?'selected':''}"
+         style="background:${c}"
+         data-color="${c}"
+         onclick="selectColor('${containerId}','${c}')"></div>
+  `).join('');
+}
+
+function selectColor(containerId, color) {
+  document.querySelectorAll(`#${containerId} .color-option`).forEach(el => {
+    el.classList.toggle('selected', el.dataset.color===color);
+  });
+  if(containerId==='task-color-picker') state.selectedColor = color;
+  else if(containerId==='ft-color-picker') state.ftSelectedColor = color;
+}
+
+// ============================================================
+// RENDER — MAIN
+// ============================================================
+function render() {
+  updatePeriodLabel();
+  updateViewPills();
+  updateFilterCounter();
+  const container = document.getElementById('view-container');
+  if(state.view==='year') container.innerHTML = renderYearView();
+  else if(state.view==='month') container.innerHTML = renderMonthView();
+  else if(state.view==='week') container.innerHTML = renderWeekView();
+  attachViewListeners();
+}
+
+function updateFilterCounter() {
+  const counter = document.getElementById('filter-counter');
+  if(!counter) return;
+  const active = state.filterStatus !== 'all' || state.searchQuery;
+  if(!active) { counter.style.display = 'none'; return; }
+  let days = [];
+  if(state.view === 'week') days = isMobile() ? [state.selectedDay] : getWeekDays(state.weekStart);
+  const total = days.reduce((s, d) => s + getTasksForDate(d).length, 0);
+  counter.textContent = `${total} משימות מוצגות`;
+  counter.style.display = 'inline';
+}
+
+function updatePeriodLabel() {
+  const label = document.getElementById('current-period-label');
+  if(!label) return;
+  if(state.view==='year') label.textContent = state.year;
+  else if(state.view==='month') label.textContent = `${HEB_MONTHS[state.month]} ${state.year}`;
+  else {
+    if(isMobile() && state.selectedDay) {
+      const d = state.selectedDay;
+      label.textContent = `יום ${HEB_DAYS_FULL[d.getDay()]} | ${d.getDate()} ${HEB_MONTHS[d.getMonth()]}`;
+    } else {
+      const days = getWeekDays(state.weekStart);
+      const first = days[0], last = days[4];
+      if(first.getMonth()===last.getMonth())
+        label.textContent = `${first.getDate()}–${last.getDate()} ${HEB_MONTHS[first.getMonth()]} ${first.getFullYear()}`;
+      else
+        label.textContent = `${first.getDate()} ${HEB_MONTHS[first.getMonth()]} – ${last.getDate()} ${HEB_MONTHS[last.getMonth()]}`;
+    }
+  }
+}
+
+function updateViewPills() {
+  document.querySelectorAll('.view-pill').forEach(p => {
+    p.classList.toggle('active', p.dataset.view===state.view);
+  });
+}
+
+// ============================================================
+// YEAR VIEW
+// ============================================================
+function renderYearView() {
+  const months = Array.from({length:12}, (_,i) => renderMonthCard(state.year, i));
+  return `<div class="year-view">${months.join('')}</div>`;
+}
+
+function renderMonthCard(year, month) {
+  const today = new Date();
+  const isCurrent = today.getFullYear()===year && today.getMonth()===month;
+  const tasksCount = getTasksForMonth(year, month).length;
+  const firstDay = getFirstDayOfMonth(year, month);
+  const daysInMonth = getDaysInMonth(year, month);
+  const prevDays = getDaysInMonth(year, month-1);
+
+  // Build calendar grid (7 cols)
+  let cells = [];
+  for(let i=0; i<firstDay; i++) cells.push({day: prevDays-firstDay+i+1, curr:false, prev:true});
+  for(let i=1; i<=daysInMonth; i++) {
+    const d = new Date(year, month, i);
+    const dk = formatDate(d);
+    const hasH = !!state.holidays[dk];
+    const hasT = getTasksForDate(d).length > 0;
+    cells.push({day:i, curr:true, hasH, hasT, isToday: isToday(d), isWE: d.getDay()>=5});
+  }
+  const remaining = 42 - cells.length;
+  for(let i=1; i<=remaining; i++) cells.push({day:i, curr:false, next:true});
+
+  const dayHeaders = ['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'].map((d,i) =>
+    `<div class="mini-day-header${i>=5?' weekend':''}">${d}</div>`
+  ).join('');
+
+  const rows = [];
+  for(let r=0;r<6;r++) {
+    const rowCells = cells.slice(r*7,(r+1)*7).map(c => {
+      if(!c.curr) return `<div class="mini-day other-month">${c.day}</div>`;
+      let cls = 'mini-day';
+      if(c.isToday) cls += ' today';
+      else if(c.hasH) cls += ' has-holiday';
+      if(c.hasT) cls += ' has-task';
+      if(c.isWE) cls += ' weekend';
+      return `<div class="${cls}">${c.day}</div>`;
+    }).join('');
+    rows.push(`<div class="mini-week">${rowCells}</div>`);
+  }
+
+  return `
+    <div class="month-card${isCurrent?' current-month':''}" onclick="goToMonth(${year},${month})">
+      <div class="month-card-header">
+        <h3>${HEB_MONTHS[month]}</h3>
+        <span>${year}</span>
+      </div>
+      <div class="month-mini-grid">
+        <div class="mini-day-headers">${dayHeaders}</div>
+        <div class="mini-weeks">${rows.join('')}</div>
+      </div>
+      <div class="month-card-footer">
+        <span class="month-task-count">${tasksCount} משימות</span>
+        <button class="month-go-btn">פתח →</button>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================
+// MONTH VIEW
+// ============================================================
+function renderMonthView() {
+  const { year, month } = state;
+  const firstDay = getFirstDayOfMonth(year, month);
+  const daysInMonth = getDaysInMonth(year, month);
+  const prevDays = getDaysInMonth(year, month-1);
+
+  const dayHeaders = ['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'].map((d,i) =>
+    `<div class="month-day-header${i>=5?' weekend-header':''}">${d}</div>`
+  ).join('');
+
+  let cells = [];
+  for(let i=0;i<firstDay;i++) cells.push({day:prevDays-firstDay+i+1, curr:false, date:new Date(year,month-1,prevDays-firstDay+i+1)});
+  for(let i=1;i<=daysInMonth;i++) cells.push({day:i, curr:true, date:new Date(year,month,i)});
+  while(cells.length%7!==0) {
+    const n = cells.length - daysInMonth - firstDay + 1;
+    cells.push({day:n, curr:false, date:new Date(year,month+1,n)});
+  }
+
+  const rows = [];
+  for(let r=0; r<cells.length/7; r++) {
+    const rowCells = cells.slice(r*7,(r+1)*7).map(c => {
+      const dk = formatDate(c.date);
+      const holidays = state.holidays[dk] || [];
+      const tasks = getTasksForDate(c.date);
+      const isWE = c.date.getDay()>=5;
+      const isTD = isToday(c.date);
+      const isOther = !c.curr;
+
+      let cellCls = 'month-cell';
+      if(isOther) cellCls += ' other-month';
+      if(isTD) cellCls += ' today';
+      if(isWE) cellCls += ' weekend-cell';
+
+      const numEl = isTD
+        ? `<span class="today-circle">${c.day}</span>`
+        : `<span>${c.day}</span>`;
+
+      const holidayEls = holidays.slice(0,2).map(h =>
+        `<div class="cell-holiday">🕎 ${escHtml(h)}</div>`
+      ).join('');
+
+      const dayEvents = (state.events||[]).filter(e => eventCoversDay(e, dk));
+      const eventEls = dayEvents.slice(0,2).map(e =>
+        `<div class="cell-event" style="background:${safeColor(e.color,'#3B82F6')}">🗓️ ${escHtml(e.title)}</div>`
+      ).join('');
+
+      const taskEls = tasks.slice(0,3).map(t =>
+        `<div class="cell-task-chip" style="background:${safeColor(t.color)}" title="${escHtml(t.title)}">${escHtml(t.title)}</div>`
+      ).join('');
+      const moreEl = tasks.length>3 ? `<div class="cell-more">+${tasks.length-3} עוד</div>` : '';
+
+      return `
+        <div class="${cellCls}" onclick="goToWeekFromDate('${dk}')">
+          <div class="cell-day-num">${numEl}</div>
+          ${holidayEls}
+          ${eventEls}
+          ${taskEls}
+          ${moreEl}
+          <button class="cell-add-btn" onclick="event.stopPropagation();openAddTask('${dk}')">＋</button>
+        </div>
+      `;
+    }).join('');
+    rows.push(`<div class="month-row">${rowCells}</div>`);
+  }
+
+  return `
+    <div class="month-view">
+      <div class="month-view-header">${dayHeaders}</div>
+      <div class="month-grid">${rows.join('')}</div>
+    </div>
+  `;
+}
+
+// ============================================================
+// WEEK VIEW
+// ============================================================
+function renderWeekView() {
+  const days = getWeekDays(state.weekStart);
+  if(isMobile()) {
+    const selDk = formatDate(state.selectedDay);
+    const selDay = days.find(d => formatDate(d) === selDk) || days[0];
+    return `<div class="mobile-week-view">${renderMobileDayStrip(days, selDk)}${renderDayColumn(selDay)}</div>`;
+  }
+  const columns = days.map(day => renderDayColumn(day)).join('');
+  return `<div class="week-view">${columns}</div>`;
+}
+
+function renderMobileDayStrip(days, selDk) {
+  return `<div class="mobile-day-strip">${days.map(d => {
+    const dk = formatDate(d);
+    const isSel = dk === selDk;
+    const isTD = isToday(d);
+    const count = getTasksForDate(d).length;
+    const badge = count ? `<span class="day-strip-badge">${count > 9 ? '9+' : count}</span>` : '';
+    return `<div class="day-strip-item${isSel?' selected':''}${isTD?' today':''}" onclick="selectMobileDay('${dk}')">
+      ${badge}
+      <span class="day-strip-name">${HEB_DAYS_SHORT[d.getDay()]}</span>
+      <span class="day-strip-num">${d.getDate()}</span>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function selectMobileDay(dk) {
+  state.selectedDay = parseDate(dk);
+  state.weekStart = getWeekStart(state.selectedDay);
+  render();
+}
+
+function renderDayColumn(day) {
+  const dk = formatDate(day);
+  const holidays = state.holidays[dk] || [];
+  const dayEvents = (state.events||[]).filter(e => eventCoversDay(e, dk));
+  const tasks = getTasksForDate(day);
+  const isTD = isToday(day);
+  const dayName = HEB_DAYS_FULL[day.getDay()];
+
+  const topItems = [
+    ...holidays.map(h => `<span class="holiday-pill">🕎 ${escHtml(h)}</span>`),
+    ...dayEvents.map(e => {
+      const isStart = isEventStart(e, dk);
+      const hasRange = (e.endDate && e.endDate !== e.startDate) || (e.repeatYearly && e.endDate && e.endDate.slice(5) !== (e.startDate||e.date).slice(5));
+      const continueBadge = hasRange && !isStart ? `<span style="opacity:0.7;font-size:0.7rem;">↔</span>` : '';
+      return `<span class="event-pill" style="background:${safeColor(e.color,'#3B82F6')}">${continueBadge}🗓️ ${escHtml(e.title)}${isStart ? `<button class="delete-event-btn" onclick="editEvent('${e.id}')" title="ערוך אירוע" style="margin-left:2px;">✏️</button><button class="delete-event-btn" onclick="deleteEvent('${e.id}')" title="מחק אירוע">✕</button>` : ''}</span>`;
+    })
+  ].join('');
+
+  const topAreaHTML = topItems
+    ? `<div class="day-holidays-area">${topItems}</div>`
+    : '';
+
+  const scheduleHTML = renderScheduleForDay(dk);
+
+  const tasksHTML = !state.showTasks ? '' : tasks.length
+    ? tasks.map(t => renderTaskCard(t, dk)).join('')
+    : `<div class="empty-state"><div class="empty-icon">🗓️</div><p>אין משימות ליום זה</p><p class="empty-sub">הקש על + להוספת משימה</p></div>`;
+
+  return `
+    <div class="day-column${isTD?' today-column':''}" data-date="${dk}"
+         ondragover="handleDragOver(event)" ondrop="handleDrop(event, '${dk}')"
+         ondragleave="handleDragLeave(event)">
+      <div class="day-col-header">
+        <div class="day-col-name">${dayName}</div>
+        <div class="day-col-date-num">${isTD ? `<span class="week-today-circle">${day.getDate()}</span>` : day.getDate()}</div>
+        <div class="day-col-date">${HEB_MONTHS[day.getMonth()]} ${day.getFullYear()}</div>
+      </div>
+      ${topAreaHTML}
+      <div class="tasks-area" id="tasks-${dk}">${scheduleHTML}${tasksHTML}</div>
+      <div class="day-footer" style="display:flex;gap:6px;">
+        <button class="add-task-btn" style="flex:1;" onclick="openAddTask('${dk}')">＋ משימה</button>
+        <button class="add-task-btn" style="flex:1;background:#EFF6FF;color:#1D4ED8;" onclick="openAddEvent('${dk}')">🗓️ אירוע</button>
+      </div>
+    </div>
+  `;
+}
+
+function isTaskDone(task, dateKey) {
+  if(task.isFixed) return (state.completedInstances||[]).includes(`${task.origId}_${dateKey}`);
+  return task.completed === true;
+}
+
+function isTaskNotDone(task, dateKey) {
+  if(task.isFixed) return (state.notDoneInstances||[]).includes(`${task.origId}_${dateKey}`);
+  return task.notDone === true;
+}
+
+function toggleTaskDone(taskId, dateKey, isFixed, origId) {
+  if(isFixed) {
+    const key = `${origId}_${dateKey}`;
+    if(!state.completedInstances) state.completedInstances = [];
+    if(state.completedInstances.includes(key))
+      state.completedInstances = state.completedInstances.filter(k=>k!==key);
+    else {
+      state.completedInstances.push(key);
+      // הסר לא בוצע אם קיים
+      state.notDoneInstances = (state.notDoneInstances||[]).filter(k=>k!==key);
+    }
+  } else {
+    const task = state.tasks.find(t=>t.id===taskId);
+    if(task) { task.completed = !task.completed; if(task.completed) task.notDone = false; }
+  }
+  saveLocal(); syncToFirebase(); render();
+}
+
+function toggleTaskNotDone(taskId, dateKey, isFixed, origId) {
+  if(isFixed) {
+    const key = `${origId}_${dateKey}`;
+    if(!state.notDoneInstances) state.notDoneInstances = [];
+    if(state.notDoneInstances.includes(key))
+      state.notDoneInstances = state.notDoneInstances.filter(k=>k!==key);
+    else {
+      state.notDoneInstances.push(key);
+      state.completedInstances = (state.completedInstances||[]).filter(k=>k!==key);
+    }
+  } else {
+    const task = state.tasks.find(t=>t.id===taskId);
+    if(task) { task.notDone = !task.notDone; if(task.notDone) task.completed = false; }
+  }
+  saveLocal(); syncToFirebase(); render();
+}
+
+function renderTaskCard(task, dateKey) {
+  const priorityCls = task.priority==='high' ? ' priority-high' : task.priority==='low' ? ' priority-low' : '';
+  const done = isTaskDone(task, dateKey);
+  const notDone = isTaskNotDone(task, dateKey);
+  const fixedBadge = task.isFixed ? '<span class="task-badge">📌 קבועה</span>' : '';
+  const clsColor = task.classification ? (CLASSIFICATION_COLORS[task.classification] || '#64748B') : null;
+  const clsBadge = task.classification ? `<span class="task-badge" style="background:${clsColor};color:white;">${escHtml(task.classification)}</span>` : '';
+  const origId = safeId(task.origId);
+  const toggleCall = `toggleTaskDone('${task.id}','${dateKey}',${!!task.isFixed},'${origId}')`;
+  const toggleNotDoneCall = `toggleTaskNotDone('${task.id}','${dateKey}',${!!task.isFixed},'${origId}')`;
+  return `
+    <div class="task-card${task.isFixed?' fixed-task':''}${priorityCls}${done?' done':''}${notDone?' not-done':''}"
+         style="border-right-color:${safeColor(task.color)}"
+         draggable="true"
+         data-task-id="${task.id}"
+         ondragstart="handleDragStart(event,'${task.id}')">
+      <div style="display:flex;flex-direction:column;gap:3px;flex-shrink:0;">
+        <button class="done-btn${done?' checked':''}" onclick="${toggleCall}" title="בוצע">${done?'✓':''}</button>
+        <button class="notdone-btn${notDone?' checked':''}" onclick="${toggleNotDoneCall}" title="לא בוצע">${notDone?'✗':''}</button>
+      </div>
+      <div class="task-body">
+        <div class="task-title">${escHtml(task.title)}</div>
+        ${task.description ? `<div class="task-desc">${escHtml(task.description)}</div>` : ''}
+        ${clsBadge}${fixedBadge}
+      </div>
+      <div class="task-actions">
+        ${!task.isFixed ? `<button class="task-action-btn" onclick="shareTask('${task.id}')" title="שתף ב-WhatsApp">🔗</button>` : `<button class="task-action-btn" onclick="shareFixedTask('${origId||task.id}')" title="שתף ב-WhatsApp">🔗</button>`}
+        ${!task.isFixed ? `<button class="task-action-btn" onclick="openEditTask('${task.id}')" title="עריכה">✏️</button>` : ''}
+        ${!task.isFixed ? `<button class="task-action-btn delete" onclick="confirmDeleteTask('${task.id}')" title="מחיקה">🗑️</button>` : ''}
+      </div>
+    </div>
+  `;
+}
+
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ============================================================
+// DRAG & DROP
+// ============================================================
+function handleDragStart(e, taskId) {
+  state.draggedTaskId = taskId;
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/plain', taskId);
+  setTimeout(() => {
+    document.querySelectorAll(`[data-task-id="${taskId}"]`).forEach(el => el.classList.add('dragging'));
+  }, 0);
+}
+
+function handleDragOver(e) {
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  const col = e.currentTarget;
+  col.classList.add('drag-over');
+  const area = col.querySelector('.tasks-area');
+  if(area) area.classList.add('drag-over-inner');
+}
+
+function handleDragLeave(e) {
+  const col = e.currentTarget;
+  if(!col.contains(e.relatedTarget)) {
+    col.classList.remove('drag-over');
+    const area = col.querySelector('.tasks-area');
+    if(area) area.classList.remove('drag-over-inner');
+  }
+}
+
+function handleDrop(e, targetDate) {
+  e.preventDefault();
+  const col = e.currentTarget;
+  col.classList.remove('drag-over');
+  const area = col.querySelector('.tasks-area');
+  if(area) area.classList.remove('drag-over-inner');
+  document.querySelectorAll('.task-card.dragging').forEach(el => el.classList.remove('dragging'));
+
+  if(!state.draggedTaskId) return;
+  moveTaskToDate(state.draggedTaskId, targetDate);
+  state.draggedTaskId = null;
+  render();
+}
+
+// ============================================================
+// MODALS
+// ============================================================
+function openAddTask(dateStr) {
+  state.editingTaskId = null;
+  document.getElementById('task-modal-title').textContent = 'הוסף משימה';
+  document.getElementById('edit-task-id').value = '';
+  document.getElementById('task-title-input').value = '';
+  document.getElementById('task-desc-input').value = '';
+  document.getElementById('task-date-input').value = dateStr || formatDate(new Date());
+  document.getElementById('task-priority-input').value = 'normal';
+  document.getElementById('task-classification-input').value = '';
+  document.getElementById('task-delete-btn').style.display = 'none';
+  state.selectedColor = DEFAULT_COLOR;
+  buildColorPicker('task-color-picker', state.selectedColor);
+  openModal('task-modal-overlay');
+  setTimeout(() => document.getElementById('task-title-input').focus(), 100);
+}
+
+function openEditTask(id) {
+  const task = state.tasks.find(t => t.id===id);
+  if(!task) return;
+  state.editingTaskId = id;
+  document.getElementById('task-modal-title').textContent = 'עריכת משימה';
+  document.getElementById('edit-task-id').value = id;
+  document.getElementById('task-title-input').value = task.title;
+  document.getElementById('task-desc-input').value = task.description || '';
+  document.getElementById('task-date-input').value = task.date || '';
+  document.getElementById('task-priority-input').value = task.priority || 'normal';
+  document.getElementById('task-classification-input').value = task.classification || '';
+  document.getElementById('task-delete-btn').style.display = 'block';
+  state.selectedColor = task.color || DEFAULT_COLOR;
+  buildColorPicker('task-color-picker', state.selectedColor);
+  openModal('task-modal-overlay');
+}
+
+function saveTask() {
+  const title = document.getElementById('task-title-input').value.trim();
+  if(!title) { showToast('נא להכניס כותרת', 'error'); return; }
+  const taskData = {
+    title,
+    description: document.getElementById('task-desc-input').value.trim(),
+    date: document.getElementById('task-date-input').value,
+    priority: document.getElementById('task-priority-input').value,
+    classification: document.getElementById('task-classification-input').value,
+    color: state.selectedColor,
+  };
+  if(state.editingTaskId) {
+    updateTask(state.editingTaskId, taskData);
+    showToast('המשימה עודכנה', 'success');
+  } else {
+    addTask(taskData);
+    showToast('המשימה נוספה', 'success');
+  }
+  closeModal('task-modal-overlay');
+  render();
+}
+
+function confirmDeleteTask(id) {
+  if(confirm('למחוק את המשימה?')) {
+    deleteTask(id);
+    render();
+  }
+}
+
+function openFixedTasksModal() {
+  renderFixedTasksList();
+  buildColorPicker('ft-color-picker', state.ftSelectedColor);
+  state.ftSelectedDays = new Set([0]);
+  updateDowPicker();
+  switchTab('list');
+  openModal('fixed-modal-overlay');
+}
+
+function renderFixedTasksList() {
+  const list = document.getElementById('fixed-tasks-list');
+  if(!list) return;
+  if(!state.fixedTasks.length) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">📌</div><p>אין משימות קבועות. הוסף אחת!</p></div>`;
+    return;
+  }
+  const recurrenceLabels = { weekly:'שבועי', daily:'יומי', biweekly:'דו-שבועי', monthly:'חודשי' };
+  const dowLabels = ['ראשון','שני','שלישי','רביעי','חמישי'];
+  list.innerHTML = `<div class="fixed-task-list">${
+    state.fixedTasks.map(ft => {
+      const clsColor = ft.classification ? (CLASSIFICATION_COLORS[ft.classification]||'#888') : null;
+      const clsBadge = clsColor ? `<span style="font-size:0.68rem;padding:1px 6px;border-radius:8px;background:${clsColor}22;color:${clsColor};border:1px solid ${clsColor}44;margin-right:4px;">${escHtml(ft.classification)}</span>` : '';
+      return `
+      <div class="fixed-task-item">
+        <div style="width:12px;height:12px;border-radius:50%;background:${safeColor(ft.color)};flex-shrink:0"></div>
+        <div class="fixed-task-item-body">
+          <div class="fixed-task-item-title">${escHtml(ft.title)}</div>
+          <div class="fixed-task-item-sub">${clsBadge}${getRecurrenceLabel(ft)}</div>
+        </div>
+        <div class="fixed-task-actions">
+          <button class="task-action-btn" onclick="shareFixedTask('${ft.id}')" title="שתף ב-WhatsApp">🔗</button>
+          <button class="task-action-btn" onclick="editFixedTask('${ft.id}')" title="ערוך">✏️</button>
+          <button class="task-action-btn delete" onclick="deleteFixedTask('${ft.id}');renderFixedTasksList()">🗑️</button>
+        </div>
+      </div>`;
+    }).join('')
+  }</div>`;
+}
+
+function getRecurrenceLabel(ft) {
+  const dowLabels = ['ראשון','שני','שלישי','רביעי','חמישי'];
+  if(ft.recurrence==='weekly') {
+    const days = ft.daysOfWeek || (ft.dayOfWeek !== undefined ? [ft.dayOfWeek] : []);
+    return `שבועי | ${days.map(d => 'יום ' + dowLabels[d]).join(', ')}`;
+  }
+  if(ft.recurrence==='biweekly') {
+    const days = ft.daysOfWeek || (ft.dayOfWeek !== undefined ? [ft.dayOfWeek] : []);
+    return `דו-שבועי | ${days.map(d => 'יום ' + dowLabels[d]).join(', ')}`;
+  }
+  if(ft.recurrence==='daily') return 'יומי';
+  if(ft.recurrence==='monthly_date') return `חודשי | ${ft.monthDay} לחודש`;
+  if(ft.recurrence==='yearly') return `שנתי | ${ft.yearlyDay} ל${HEB_MONTHS[ft.yearlyMonth]}`;
+  if(ft.recurrence==='specific_dates') return `תאריכים ספציפיים | ${(ft.specificDates||[]).length} תאריכים`;
+  return ft.recurrence;
+}
+
+function updateDowPicker() {
+  document.querySelectorAll('.dow-btn').forEach(btn => {
+    btn.classList.toggle('selected', state.ftSelectedDays.has(parseInt(btn.dataset.day)));
+  });
+}
+
+function editFixedTask(id) {
+  const ft = state.fixedTasks.find(f => f.id === id);
+  if(!ft) return;
+  state.editingFixedTaskId = id;
+  document.getElementById('ft-title').value = ft.title || '';
+  document.getElementById('ft-desc').value = ft.description || '';
+  document.getElementById('ft-recurrence').value = ft.recurrence || 'weekly';
+  document.getElementById('ft-recurrence').dispatchEvent(new Event('change'));
+  if(ft.recurrence==='weekly'||ft.recurrence==='biweekly') {
+    const days = ft.daysOfWeek || (ft.dayOfWeek !== undefined ? [ft.dayOfWeek] : [0]);
+    state.ftSelectedDays = new Set(days.map(Number));
+    updateDowPicker();
+  }
+  if(ft.recurrence==='monthly_date')
+    document.getElementById('ft-monthday').value = ft.monthDay ?? 1;
+  if(ft.recurrence==='yearly') {
+    document.getElementById('ft-yearly-month').value = ft.yearlyMonth ?? 0;
+    document.getElementById('ft-yearly-day').value = ft.yearlyDay ?? 1;
+  }
+  if(ft.recurrence==='specific_dates') {
+    state.ftSpecificDates = [...(ft.specificDates||[])];
+    const sdList = document.getElementById('ft-specific-dates-list');
+    sdList.innerHTML = '';
+    state.ftSpecificDates.forEach(val => {
+      const chip = document.createElement('span');
+      chip.style.cssText = 'background:var(--navy-dark);color:var(--gold-light);padding:4px 10px;border-radius:20px;font-size:0.78rem;cursor:pointer;';
+      chip.textContent = val + ' ✕';
+      chip.onclick = () => { state.ftSpecificDates = state.ftSpecificDates.filter(d=>d!==val); chip.remove(); };
+      sdList.appendChild(chip);
+    });
+  }
+  document.getElementById('ft-classification').value = ft.classification || '';
+  state.ftSelectedColor = ft.color || DEFAULT_COLOR;
+  buildColorPicker('ft-color-picker', state.ftSelectedColor);
+  document.getElementById('ft-save-btn').textContent = '💾 עדכן משימה קבועה';
+  switchTab('add');
+}
+
+function saveFixedTask() {
+  const title = document.getElementById('ft-title').value.trim();
+  if(!title) { showToast('נא להכניס כותרת', 'error'); return; }
+  const recurrence = document.getElementById('ft-recurrence').value;
+  const data = {
+    title,
+    description: document.getElementById('ft-desc').value.trim(),
+    recurrence,
+    color: state.ftSelectedColor,
+    classification: document.getElementById('ft-classification').value,
+  };
+  if(recurrence==='weekly'||recurrence==='biweekly') {
+    const days = [...state.ftSelectedDays].map(Number).sort((a,b)=>a-b);
+    if(!days.length) { showToast('נא לבחור לפחות יום אחד', 'error'); return; }
+    data.daysOfWeek = days;
+    data.dayOfWeek = days[0]; // backward compat
+  }
+  if(recurrence==='monthly_date')
+    data.monthDay = parseInt(document.getElementById('ft-monthday').value);
+  if(recurrence==='yearly') {
+    data.yearlyMonth = parseInt(document.getElementById('ft-yearly-month').value);
+    data.yearlyDay = parseInt(document.getElementById('ft-yearly-day').value);
+  }
+  if(recurrence==='specific_dates')
+    data.specificDates = state.ftSpecificDates || [];
+
+  if(state.editingFixedTaskId) {
+    const idx = state.fixedTasks.findIndex(f => f.id === state.editingFixedTaskId);
+    if(idx !== -1) state.fixedTasks[idx] = { ...state.fixedTasks[idx], ...data };
+    state.editingFixedTaskId = null;
+    saveLocal(); syncToFirebase();
+    showToast('משימה קבועה עודכנה', 'success');
+  } else {
+    addFixedTask(data);
+    showToast('משימה קבועה נוספה', 'success');
+  }
+
+  document.getElementById('ft-title').value = '';
+  document.getElementById('ft-desc').value = '';
+  document.getElementById('ft-classification').value = '';
+  state.ftSpecificDates = [];
+  state.ftSelectedDays = new Set([0]);
+  document.getElementById('ft-specific-dates-list').innerHTML = '';
+  document.getElementById('ft-save-btn').textContent = '💾 שמור משימה קבועה';
+  updateDowPicker();
+  renderFixedTasksList();
+  switchTab('list');
+  render();
+}
+
+function openSyncModal() {
+  document.getElementById('sync-code-display').textContent = state.syncCode || '----';
+  updateSyncModalStatus();
+  openModal('sync-modal-overlay');
+}
+
+function updateSyncModalStatus() {
+  const area = document.getElementById('sync-status-area');
+  if(!area) return;
+  const hasFbConfig = !!localStorage.getItem('wp_firebase_config');
+  if(state.connected) area.innerHTML = '<span class="status-badge ok">✓ מחובר ומסונכרן</span>';
+  else if(hasFbConfig) area.innerHTML = '<span class="status-badge warn">⚠️ Firebase מוגדר אך לא מחובר</span>';
+  else area.innerHTML = '<span class="status-badge warn">⚠️ Firebase לא מוגדר — עובד עם אחסון מקומי בלבד</span>';
+}
+
+function saveFirebaseConfig() {
+  const raw = document.getElementById('firebase-config-input').value.trim();
+  try {
+    const config = JSON.parse(raw);
+    if(!config.apiKey) throw new Error('Missing apiKey');
+    localStorage.setItem('wp_firebase_config', raw);
+    showToast('הגדרות Firebase נשמרו. טוען...', 'success');
+    setTimeout(() => location.reload(), 1000);
+  } catch(e) {
+    showToast('פורמט JSON שגוי', 'error');
+  }
+}
+
+function connectSyncCode() {
+  const code = document.getElementById('sync-code-input').value.trim().toUpperCase();
+  if(code.length < 4) { showToast('קוד לא תקין', 'error'); return; }
+  state.syncCode = code;
+  localStorage.setItem('wp_sync_code', code);
+  if(state.firebase) setupFirebaseListener();
+  document.getElementById('sync-code-display').textContent = state.syncCode;
+  showToast('קוד סנכרון עודכן', 'success');
+}
+
+function copySyncCode() {
+  navigator.clipboard.writeText(state.syncCode||'').then(() => showToast('קוד הועתק', 'success'));
+}
+
+function exportJSON() {
+  const data = { tasks: state.tasks, fixedTasks: state.fixedTasks, exportedAt: new Date().toISOString() };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  const url = URL.createObjectURL(blob);
+  a.href = url;
+  a.download = `workplan_${formatDate(new Date())}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('הקובץ יוצא', 'success');
+}
+
+function importJSON(file) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if(data.tasks) state.tasks = data.tasks;
+      if(data.fixedTasks) state.fixedTasks = data.fixedTasks;
+      saveLocal();
+      render();
+      showToast('הנתונים יובאו בהצלחה', 'success');
+      closeModal('sync-modal-overlay');
+    } catch { showToast('קובץ לא תקין', 'error'); }
+  };
+  reader.readAsText(file);
+}
+
+// ============================================================
+// MODAL HELPERS
+// ============================================================
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function switchTab(tabName) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab===tabName));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id===`tab-${tabName}`));
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function isMobile() { return !state.forceDesktopLayout && window.innerWidth <= 768; }
+
+function navigate(dir) {
+  if(state.view==='year') state.year += dir;
+  else if(state.view==='month') {
+    state.month += dir;
+    if(state.month<0) { state.month=11; state.year--; }
+    if(state.month>11) { state.month=0; state.year++; }
+  } else if(state.view==='week') {
+    if(isMobile()) {
+      const d = new Date(state.selectedDay);
+      d.setDate(d.getDate() + dir);
+      while(d.getDay()===5 || d.getDay()===6) d.setDate(d.getDate() + dir);
+      state.selectedDay = d;
+      state.weekStart = getWeekStart(d);
+    } else {
+      state.weekStart = new Date(state.weekStart);
+      state.weekStart.setDate(state.weekStart.getDate() + dir*7);
+    }
+  }
+  ensureHolidays();
+  render();
+}
+
+function goToMonth(year, month) {
+  state.view = 'month';
+  state.year = year;
+  state.month = month;
+  render();
+}
+
+function goToWeekFromDate(dateStr) {
+  state.view = 'week';
+  const d = parseDate(dateStr);
+  state.weekStart = getWeekStart(d);
+  state.selectedDay = d;
+  render();
+}
+
+function goToToday() {
+  const today = new Date();
+  state.year = today.getFullYear();
+  state.month = today.getMonth();
+  state.weekStart = getWeekStart(today);
+  state.selectedDay = today;
+  ensureHolidays();
+  render();
+}
+
+function setView(viewName) {
+  state.view = viewName;
+  render();
+}
+
+async function ensureHolidays() {
+  const years = new Set();
+  years.add(state.year);
+  if(state.view==='month' && state.month===11) years.add(state.year+1);
+  if(state.view==='month' && state.month===0) years.add(state.year-1);
+  for(const y of years) {
+    const cacheKey = `holidays_he_${y}`;
+    if(!localStorage.getItem(cacheKey)) await fetchHolidays(y);
+    else {
+      const cached = localStorage.getItem(cacheKey);
+      if(cached) { try { Object.assign(state.holidays, JSON.parse(cached)); } catch(e) {} }
+    }
+  }
+  render();
+}
+
+// ============================================================
+// ATTACH LISTENERS
+// ============================================================
+function attachViewListeners() {
+  // Any dynamic content listeners can go here
+}
+
+function attachStaticListeners() {
+  // View pills
+  document.querySelectorAll('.view-pill').forEach(btn => {
+    btn.addEventListener('click', () => setView(btn.dataset.view));
+  });
+
+  // Nav
+  document.getElementById('btn-prev').addEventListener('click', () => navigate(-1));
+  document.getElementById('btn-next').addEventListener('click', () => navigate(1));
+  document.getElementById('btn-today').addEventListener('click', goToToday);
+
+  // Header actions
+  document.getElementById('btn-add-task').addEventListener('click', () => openAddTask(null));
+  document.getElementById('btn-fixed-tasks').addEventListener('click', openFixedTasksModal);
+  // print button now handled by togglePrintMenu() inline
+  document.addEventListener('click', e => {
+    const menu = document.getElementById('print-menu');
+    if(menu && !menu.closest('div').contains(e.target)) menu.style.display = 'none';
+  });
+  document.getElementById('btn-sync').addEventListener('click', openSyncModal);
+
+  // Task modal
+  document.getElementById('task-modal-close').addEventListener('click', () => closeModal('task-modal-overlay'));
+  document.getElementById('task-cancel-btn').addEventListener('click', () => closeModal('task-modal-overlay'));
+  document.getElementById('task-save-btn').addEventListener('click', saveTask);
+  document.getElementById('task-delete-btn').addEventListener('click', () => {
+    if(state.editingTaskId && confirm('למחוק את המשימה?')) {
+      deleteTask(state.editingTaskId);
+      closeModal('task-modal-overlay');
+      render();
+    }
+  });
+  document.getElementById('task-title-input').addEventListener('keydown', e => {
+    if(e.key==='Enter') saveTask();
+  });
+
+  // Fixed tasks modal
+  document.getElementById('fixed-modal-close').addEventListener('click', () => {
+    state.editingFixedTaskId = null;
+    document.getElementById('ft-save-btn').textContent = '💾 שמור משימה קבועה';
+    closeModal('fixed-modal-overlay');
+  });
+  document.getElementById('ft-save-btn').addEventListener('click', saveFixedTask);
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if(btn.dataset.tab === 'add' && !state.editingFixedTaskId) {
+        // clear form when switching to add tab (not edit)
+        document.getElementById('ft-title').value = '';
+        document.getElementById('ft-desc').value = '';
+        document.getElementById('ft-classification').value = '';
+        document.getElementById('ft-specific-dates-list').innerHTML = '';
+        state.ftSpecificDates = [];
+      }
+      if(btn.dataset.tab === 'list') {
+        state.editingFixedTaskId = null;
+        document.getElementById('ft-save-btn').textContent = '💾 שמור משימה קבועה';
+      }
+      switchTab(btn.dataset.tab);
+    });
+  });
+  document.getElementById('ft-recurrence').addEventListener('change', e => {
+    const v = e.target.value;
+    document.getElementById('ft-dow-group').style.display = ['weekly','biweekly'].includes(v) ? '' : 'none';
+    document.getElementById('ft-monthday-group').style.display = v==='monthly_date' ? '' : 'none';
+    document.getElementById('ft-yearly-group').style.display = v==='yearly' ? '' : 'none';
+    document.getElementById('ft-specific-group').style.display = v==='specific_dates' ? '' : 'none';
+    const hint = document.getElementById('ft-dow-hint');
+    if(hint) hint.textContent = v==='biweekly' ? '(יום אחד בלבד)' : '(ניתן לבחור מספר ימים)';
+    if(v==='biweekly' && state.ftSelectedDays.size > 1) {
+      state.ftSelectedDays = new Set([[...state.ftSelectedDays][0]]);
+      updateDowPicker();
+    }
+  });
+
+  document.querySelectorAll('.dow-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const day = parseInt(btn.dataset.day);
+      const isBiweekly = document.getElementById('ft-recurrence').value === 'biweekly';
+      if(isBiweekly) {
+        state.ftSelectedDays = new Set([day]);
+      } else {
+        if(state.ftSelectedDays.has(day)) {
+          if(state.ftSelectedDays.size > 1) state.ftSelectedDays.delete(day);
+        } else {
+          state.ftSelectedDays.add(day);
+        }
+      }
+      updateDowPicker();
+    });
+  });
+  state.ftSpecificDates = [];
+  document.getElementById('ft-add-specific-date').addEventListener('click', () => {
+    const val = document.getElementById('ft-specific-date-input').value;
+    if(!val) return;
+    if(!state.ftSpecificDates) state.ftSpecificDates = [];
+    if(state.ftSpecificDates.includes(val)) return;
+    state.ftSpecificDates.push(val);
+    const list = document.getElementById('ft-specific-dates-list');
+    const chip = document.createElement('span');
+    chip.style.cssText = 'background:var(--navy-dark);color:var(--gold-light);padding:4px 10px;border-radius:20px;font-size:0.78rem;cursor:pointer;';
+    chip.textContent = val + ' ✕';
+    chip.onclick = () => { state.ftSpecificDates = state.ftSpecificDates.filter(d=>d!==val); chip.remove(); };
+    list.appendChild(chip);
+    document.getElementById('ft-specific-date-input').value = '';
+  });
+
+  // Sync modal
+  document.getElementById('sync-modal-close').addEventListener('click', () => closeModal('sync-modal-overlay'));
+  document.getElementById('copy-sync-code').addEventListener('click', copySyncCode);
+  document.getElementById('btn-connect-sync').addEventListener('click', connectSyncCode);
+  document.getElementById('btn-save-firebase').addEventListener('click', saveFirebaseConfig);
+  document.getElementById('btn-export-json').addEventListener('click', exportJSON);
+  document.getElementById('import-json-input').addEventListener('change', e => {
+    if(e.target.files[0]) importJSON(e.target.files[0]);
+  });
+
+  // Search
+  document.getElementById('search-input').addEventListener('input', e => {
+    state.searchQuery = e.target.value.trim();
+    render();
+  });
+
+  // Close modals on overlay click
+  ['task-modal-overlay','fixed-modal-overlay','sync-modal-overlay','event-modal-overlay'].forEach(id => {
+    document.getElementById(id).addEventListener('click', e => {
+      if(e.target.id===id) closeModal(id);
+    });
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', e => {
+    if(e.key==='Escape') {
+      ['task-modal-overlay','fixed-modal-overlay','sync-modal-overlay','event-modal-overlay'].forEach(closeModal);
+    }
+    if((e.metaKey||e.ctrlKey) && e.key==='n') {
+      e.preventDefault();
+      openAddTask(state.view==='week' ? formatDate(isMobile() ? state.selectedDay : state.weekStart) : null);
+    }
+    if((e.metaKey||e.ctrlKey) && e.key==='p') {
+      e.preventDefault();
+      printWeekly();
+    }
+  });
+}
+
+// ============================================================
+// INIT
+// ============================================================
+async function init() {
+  loadLocal();
+  attachStaticListeners();
+  buildColorPicker('task-color-picker', state.selectedColor);
+  buildColorPicker('ft-color-picker', state.ftSelectedColor);
+
+  // On mobile, default to week (single-day) view
+  if(isMobile()) {
+    state.view = 'week';
+    state.selectedDay = new Date();
+    state.weekStart = getWeekStart(state.selectedDay);
+  }
+
+  // Load holidays for current year
+  await fetchHolidays(state.year);
+  if(state.month >= 10) await fetchHolidays(state.year+1);
+
+  // Init Firebase if config exists
+  initFirebase();
+
+  // Initial render
+  render();
+}
+
+// Start
+document.addEventListener('DOMContentLoaded', init);
+</script>
+
+<!-- PDF export libraries -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" crossorigin="anonymous"></script>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js" integrity="sha384-ajMUFBUFMCyjh8uxJg6bkGcKe9RTolyjwbxB3yES0QQMenP3Oztj/W9vA2SJPcIh" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js" integrity="sha384-xD1t9dGSVKobUztxDkv6xUI0H4AnFz0NxwlgDJJ7FDlblG9xxr1Z9iauCZuJYj6p" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js" integrity="sha384-XMIl1b2Ez9tKAM0R5q67/iLdfnlLBl9kfo40X5WMtCPb+3OLplrjnOxZTYCg1SKY" crossorigin="anonymous"></script>
+
+<script>
+// ── Service Worker ──
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/workplan916/sw.js');
+}
+
+// ── בדיקת גרסה כל 5 דקות ──
+const CURRENT_VERSION = '20261229-1';
+
+function checkForUpdate() {
+  fetch('https://naors23.github.io/workplan916/version.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(r => r.json())
+    .then(data => {
+      const banner = document.getElementById('update-banner');
+      if (data.version !== CURRENT_VERSION) {
+        localStorage.setItem('wp_update_pending', '1');
+        if (banner) banner.style.display = 'flex';
+      } else {
+        // already up to date — clear stale pending flag and hide banner
+        localStorage.removeItem('wp_update_pending');
+        if (banner) banner.style.display = 'none';
+      }
+    }).catch(() => {});
+}
+
+// בדוק מיד בטעינה ואז כל 5 דקות
+checkForUpdate();
+setInterval(checkForUpdate, 5 * 60 * 1000);
+
+// אם הבאנר היה פעיל לפני סגירה — הצג שוב
+if (localStorage.getItem('wp_update_pending') === '1') {
+  const banner = document.getElementById('update-banner');
+  if (banner) banner.style.display = 'flex';
+}
+
+// כפתור עדכן — מוחק קאש ומרענן
+document.getElementById('btn-do-update').addEventListener('click', () => {
+  localStorage.removeItem('wp_update_pending');
+  if ('caches' in window) {
+    caches.keys().then(keys => Promise.all(keys.map(k => caches.delete(k)))).then(() => location.reload(true));
+  } else {
+    location.reload(true);
+  }
+});
+</script>
+
+</body>
+</html>
