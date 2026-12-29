@@ -85,9 +85,9 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // Users - user can write own doc, only admin can read all
+    // Users - only somebody who was invited writes his own doc, only admin can read all
     match /users/{userId} {
-      allow write: if isLoggedIn() && request.auth.uid == userId;
+      allow create, update: if isAllowed() && request.auth.uid == userId;
       allow read: if isAdmin() || (isLoggedIn() && request.auth.uid == userId);
       allow delete: if isAdmin();
     }
